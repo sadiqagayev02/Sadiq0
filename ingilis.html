@@ -1,0 +1,3965 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Quiz Game</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+        /* Daha parlaq rənglər və Glass Effect Dizayn - MOBİL UYUMLU */
+        :root {
+            --primary-blue: #4361ee;
+            --secondary-blue: #3a0ca3;
+            --accent-pink: #f72585;
+            --accent-yellow: #ffd166;
+            --accent-green: #06d6a0;
+            --accent-purple: #7209b7;
+            --light-bg: #f8f9ff;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --shadow-color: rgba(67, 97, 238, 0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 25%, #7209b7 50%, #f72585 75%, #ffd166 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Circles Background - DAHA KİÇİK */
+        .floating-circles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(30px);
+            opacity: 0.25;
+            animation: float 30s infinite linear;
+        }
+        
+        .circle:nth-child(1) {
+            width: 150px;
+            height: 150px;
+            background: var(--accent-pink);
+            top: 10%;
+            left: 5%;
+            animation-duration: 35s;
+        }
+        
+        .circle:nth-child(2) {
+            width: 180px;
+            height: 180px;
+            background: var(--primary-blue);
+            top: 60%;
+            right: 5%;
+            animation-duration: 40s;
+            animation-direction: reverse;
+        }
+        
+        .circle:nth-child(3) {
+            width: 120px;
+            height: 120px;
+            background: var(--accent-yellow);
+            bottom: 10%;
+            left: 15%;
+            animation-duration: 30s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, 20px) rotate(90deg); }
+            50% { transform: translate(0, 40px) rotate(180deg); }
+            75% { transform: translate(-30px, 20px) rotate(270deg); }
+        }
+
+        /* Glass Container - DAHA KİÇİK */
+        .glass-container {
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            box-shadow: 
+                0 10px 30px var(--shadow-color),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 450px;
+            margin: 5px auto;
+            padding: 15px;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 14px;
+            box-shadow: 
+                0 8px 20px rgba(0, 0, 0, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            padding: 8px;
+        }
+
+        /* HEADER - YAN-YANA FLEX DÜZENİ (ƏSAS DƏYİŞİKLİK) */
+        .quiz-header {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 8px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            width: 100%;
+            backdrop-filter: blur(8px) saturate(180%);
+            -webkit-backdrop-filter: blur(8px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .header-item {
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.7);
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(67, 97, 238, 0.1);
+        }
+
+        .header-label {
+            font-size: 0.65rem;
+            color: var(--primary-blue);
+            margin-bottom: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .header-value {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--secondary-blue);
+            font-family: 'Poppins', sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            width: 100%;
+            line-height: 1.2;
+        }
+
+        #username-display {
+            color: var(--accent-pink);
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        #question-counter {
+            color: var(--primary-blue);
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        #timer-display {
+            color: var(--accent-pink);
+            font-family: 'Poppins', monospace;
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        /* Start Container - DAHA KİÇİK */
+        .start-container {
+            text-align: center;
+            padding: 25px 18px;
+        }
+
+        .start-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-pink), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .start-subtitle {
+            font-size: 0.9rem;
+            color: var(--secondary-blue);
+            margin-bottom: 20px;
+            opacity: 0.9;
+            line-height: 1.3;
+        }
+
+        .user-info {
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--secondary-blue);
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            line-height: 1.4;
+        }
+
+        /* Question Container */
+        .question-container {
+            margin-bottom: 15px;
+            padding: 18px;
+        }
+
+        .question {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--secondary-blue);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 16px;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary-blue);
+        }
+
+        /* Options - DAHA KİÇİK */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid rgba(67, 97, 238, 0.2);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: var(--secondary-blue);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(67, 97, 238, 0.1);
+            transform: translateX(3px);
+            border-color: var(--primary-blue);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 8px;
+            margin-right: 12px;
+            font-weight: bold;
+            color: white;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            min-width: 28px;
+        }
+
+        /* Answer States */
+        .option-btn.correct {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.12), rgba(6, 214, 160, 0.2));
+            border-color: var(--accent-green);
+            color: #0a8754;
+            animation: pulse-green 0.5s ease-in-out;
+        }
+
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.12), rgba(247, 37, 133, 0.2));
+            border-color: var(--accent-pink);
+            color: #b5174e;
+            animation: pulse-red 0.5s ease-in-out;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.3); }
+            70% { box-shadow: 0 0 0 8px rgba(6, 214, 160, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(6, 214, 160, 0); }
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(247, 37, 133, 0.3); }
+            70% { box-shadow: 0 0 0 8px rgba(247, 37, 133, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(247, 37, 133, 0); }
+        }
+
+        /* Timer - DAHA KİÇİK */
+        .timer-container {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 3px;
+            margin: 15px 0 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-pink), var(--accent-yellow));
+            width: 100%;
+            transition: width 1s linear;
+            border-radius: 3px;
+        }
+
+        /* Buttons - DAHA KİÇİK */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-purple));
+            color: white;
+            font-size: 0.95rem;
+            padding: 14px 25px;
+            margin-top: 12px;
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.25);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.35);
+        }
+
+        .btn-start:active {
+            transform: translateY(0);
+        }
+
+        /* Controls - YENİ FLEX DÜZENİ */
+        .controls-bottom {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid rgba(67, 97, 238, 0.3);
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--primary-blue);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: scale(1.05);
+            border-color: var(--primary-blue);
+        }
+
+        #next-btn {
+            flex: 1;
+            max-width: none;
+            width: auto;
+            margin: 0;
+            padding: 12px 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Result Container - DAHA KİÇİK */
+        .result-container {
+            text-align: center;
+            display: none;
+            padding: 25px 18px;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .score {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--primary-blue);
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 18px;
+            border-radius: 14px;
+            display: inline-block;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .progress {
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            color: var(--secondary-blue);
+            font-weight: 600;
+        }
+
+        /* Auto Next Message */
+        .auto-next-message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--primary-blue);
+            font-weight: 600;
+            opacity: 0;
+            animation: fadeInOut 1.2s ease-in-out;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            display: inline-block;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.01); }
+        }
+
+        /* Progress Circles - DAHA KİÇİK */
+        .progress-circles {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            padding: 0 8px;
+        }
+
+        .progress-circle {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .progress-circle.active {
+            background: var(--primary-blue);
+            transform: scale(1.3);
+        }
+
+        .progress-circle.correct {
+            background: var(--accent-green);
+        }
+
+        .progress-circle.incorrect {
+            background: var(--accent-pink);
+        }
+
+        /* Particles - AZALDIRILMIŞ */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: floatParticle 25s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========== MEDIA QUERIES ========== */
+        /* MOBİL ÜÇÜN TƏNZİMLƏMƏ */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+                align-items: flex-start;
+                min-height: 100vh;
+                overflow-y: auto;
+            }
+
+            .container {
+                padding: 5px;
+            }
+
+            .glass-container {
+                border-radius: 16px;
+                padding: 12px;
+                margin: 3px auto;
+            }
+
+            /* HEADER MOBİL ÜÇÜN */
+            .quiz-header {
+                padding: 10px 12px;
+                gap: 6px;
+                margin-bottom: 12px;
+            }
+            
+            .header-item {
+                padding: 6px 8px;
+            }
+            
+            .header-label {
+                font-size: 0.6rem;
+                margin-bottom: 3px;
+            }
+            
+            .header-value {
+                font-size: 0.85rem;
+            }
+            
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 0.85rem;
+            }
+
+            .start-title {
+                font-size: 1.4rem;
+                margin-bottom: 10px;
+            }
+
+            .start-subtitle {
+                font-size: 0.85rem;
+                margin-bottom: 15px;
+            }
+
+            .question {
+                font-size: 0.95rem;
+                padding: 14px;
+                margin-bottom: 15px;
+                line-height: 1.3;
+            }
+
+            .option-btn {
+                padding: 12px 14px;
+                font-size: 0.85rem;
+                line-height: 1.2;
+            }
+
+            .option-letter {
+                width: 26px;
+                height: 26px;
+                font-size: 0.8rem;
+                margin-right: 10px;
+                min-width: 26px;
+            }
+
+            .btn {
+                padding: 11px 18px;
+                font-size: 0.85rem;
+                max-width: 260px;
+            }
+
+            .btn-start {
+                padding: 12px 22px;
+                font-size: 0.9rem;
+            }
+
+            .result-title {
+                font-size: 1.4rem;
+                margin-bottom: 15px;
+            }
+
+            .score {
+                font-size: 1.3rem;
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+
+            .controls-bottom {
+                margin-top: 15px;
+                padding-top: 12px;
+                gap: 12px;
+            }
+
+            .icon-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            #next-btn {
+                padding: 11px 18px;
+                font-size: 0.85rem;
+            }
+
+            .timer-container {
+                margin: 12px 0 15px;
+            }
+
+            .progress-circles {
+                gap: 4px;
+                margin-top: 10px;
+            }
+
+            .progress-circle {
+                width: 7px;
+                height: 7px;
+            }
+        }
+
+        /* Çox kiçik ekranlar üçün */
+        @media (max-width: 360px) {
+            .quiz-header {
+                gap: 4px;
+                padding: 8px 10px;
+            }
+            
+            .header-label {
+                font-size: 0.55rem;
+                margin-bottom: 2px;
+                letter-spacing: 0.3px;
+            }
+            
+            .header-value {
+                font-size: 0.8rem;
+            }
+            
+            .header-item {
+                padding: 5px 7px;
+            }
+            
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 0.8rem;
+            }
+
+            .start-title {
+                font-size: 1.3rem;
+            }
+
+            .question {
+                font-size: 0.9rem;
+                padding: 12px;
+            }
+
+            .option-btn {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+
+            .option-letter {
+                width: 24px;
+                height: 24px;
+                font-size: 0.75rem;
+                margin-right: 8px;
+                min-width: 24px;
+            }
+        }
+
+        /* Tablet üçün */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .glass-container {
+                max-width: 420px;
+                padding: 18px;
+            }
+
+            .quiz-header {
+                padding: 15px;
+                gap: 12px;
+            }
+
+            .header-label {
+                font-size: 0.7rem;
+            }
+
+            .header-value {
+                font-size: 1rem;
+            }
+
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 1rem;
+            }
+
+            .start-title {
+                font-size: 1.8rem;
+            }
+
+            .question {
+                font-size: 1.1rem;
+            }
+
+            .option-btn {
+                font-size: 0.95rem;
+                padding: 15px 18px;
+            }
+        }
+
+        /* Desktop üçün */
+        @media (min-width: 769px) {
+            body {
+                align-items: center;
+                padding: 20px;
+            }
+
+            .glass-container {
+                max-width: 500px;
+                padding: 20px;
+            }
+
+            .quiz-header {
+                gap: 15px;
+            }
+
+            .controls-bottom {
+                gap: 20px;
+            }
+        }
+
+        /* Landscape rejimi üçün */
+        @media (max-width: 768px) and (orientation: landscape) {
+            body {
+                padding: 5px;
+                align-items: flex-start;
+            }
+
+            .glass-container {
+                max-width: 98%;
+                margin: 3px auto;
+                padding: 10px;
+            }
+
+            .quiz-header {
+                padding: 10px;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .header-label {
+                font-size: 0.5rem;
+            }
+
+            .header-value {
+                font-size: 0.75rem;
+            }
+
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 0.75rem;
+            }
+
+            .start-container {
+                padding: 15px 10px;
+            }
+
+            .question-container {
+                padding: 12px;
+            }
+
+            .options-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .option-btn {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+                min-height: 60px;
+            }
+
+            .option-letter {
+                width: 22px;
+                height: 22px;
+                font-size: 0.75rem;
+                margin-right: 8px;
+            }
+
+            .controls-bottom {
+                margin-top: 12px;
+                padding-top: 10px;
+                gap: 10px;
+            }
+
+            .question {
+                font-size: 0.9rem;
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+        }
+
+        /* Yüksək ekranlar üçün */
+        @media (min-height: 800px) and (max-width: 480px) {
+            .glass-container {
+                margin-top: 20px;
+            }
+        }
+
+        /* Aşağı scroll problemi üçün */
+        .quiz-container {
+            min-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-container {
+            flex: 1;
+        }
+
+        /* Header-in yan-yana olmasını təmin etmək üçün əlavə CSS */
+        .quiz-header {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+
+        .header-item {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+               /* Başlama sual inputu üçün CSS */
+.start-question-input input:focus {
+    outline: none;
+    border-color: var(--accent-pink);
+    box-shadow: 0 0 10px rgba(255, 0, 100, 0.3);
+}
+
+.start-question-input input::-webkit-inner-spin-button,
+.start-question-input input::-webkit-outer-spin-button {
+    opacity: 1;
+    height: 30px;
+}
+
+/* Progress circles üçün düzəliş */
+.progress-circle.active {
+    border: 2px solid var(--accent-pink);
+    box-shadow: 0 0 10px var(--accent-pink);
+}
+    </style>
+</head>
+<body>
+    <!-- Floating Background -->
+    <div class="floating-circles">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+    
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Main Container -->
+    <div class="container glass-container">
+        <!-- Start Screen -->
+        <div class="start-container" id="start-container">
+            <h1 class="start-title">🌟 PREMIUM QUIZ 🌟</h1>
+            <p class="start-subtitle">Bilik sınağınıza xoş gəldiniz!</p>
+            
+            <div class="user-info glass-card">
+                <i class="fas fa-user-circle" style="font-size: 2rem; color: var(--primary-blue); margin-bottom: 10px;"></i>
+                <p id="user-greeting">Siz artıq giriş etmisiniz!</p>
+                <p style="font-size: 1rem; color: var(--accent-pink); margin-top: 10px;">
+                    <i class="fas fa-shield-alt"></i> Avtomatik giriş aktivdir
+                </p>
+            </div>
+            
+            <button class="btn btn-start" id="start-btn">
+                <i class="fas fa-play-circle" style="margin-right: 10px;"></i>KVİZƏ BAŞLA
+            </button>
+        </div>
+        
+        <!-- Quiz Header -->
+        <div class="quiz-header glass-card" id="quiz-header" style="display: none;">
+            <div class="header-item">
+                <div class="header-label">İSTİFADƏÇİ</div>
+                <div class="header-value" id="username-display">Qonaq</div>
+            </div>
+            <div class="header-item">
+                <div class="header-label">SUAL</div>
+                <div class="header-value" id="question-counter">1/250</div>
+            </div>
+            <div class="header-item">
+                <div class="header-label">VAXT</div>
+                <div class="header-value" id="timer-display">40s</div>
+            </div>
+        </div>
+        
+        <!-- Quiz Container -->
+        <div class="quiz-container" id="quiz-container" style="display: none;">
+            <!-- Progress Circles -->
+            <div class="progress-circles" id="progress-circles"></div>
+            
+            <!-- Progress Text -->
+            <div class="progress" id="progress">Sual 1 / 250</div>
+            
+            <!-- Timer -->
+            <div class="timer-container">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            
+            <!-- Question -->
+            <div class="question-container glass-card">
+                <div class="question" id="question">Sual yüklənir...</div>
+                
+                <!-- Options -->
+                <div class="options-container" id="options-container"></div>
+                
+                <!-- Auto Next Message -->
+                <div class="auto-next-message" id="auto-next-message" style="display: none;"></div>
+            </div>
+            
+            <!-- Controls -->
+            <div class="controls-bottom">
+                <button class="btn btn-start" id="next-btn" style="display: none;">
+                    <i class="fas fa-forward" style="margin-right: 8px;"></i>NÖVBƏTİ SUAL
+                </button>
+                <div class="icon-btn" id="timer-toggle-btn" title="Vaxtı Dayandır/Davam et">
+                    <i class="fas fa-pause"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Result Container -->
+        <div class="result-container" id="result-container">
+            <h2 class="result-title">🎉 KVIZ TAMAMLANDI! 🎉</h2>
+            
+            <div class="score" id="score"></div>
+            
+            <!-- Stats -->
+            <div class="glass-card" style="padding: 30px; margin: 30px auto; max-width: 500px;">
+                <h3 style="color: var(--primary-blue); margin-bottom: 20px; font-size: 1.5rem;">
+                    <i class="fas fa-chart-bar" style="margin-right: 10px;"></i>STATİSTİKA
+                </h3>
+                <div id="stats-details" style="text-align: left; line-height: 2;">
+                    <!-- Stats will be inserted here -->
+                </div>
+            </div>
+            
+            <button class="btn btn-start" id="restart-btn">
+                <i class="fas fa-redo" style="margin-right: 10px;"></i>YENİDƏN BAŞLA
+            </button>
+        </div>
+    </div>
+
+<script>
+        // Sual məlumatları
+const allQuestions = [
+  {
+    "question_number": 1,
+    "question_text": "\"Etika\" termini elmi fəlsəfi bir fənn kimi ilk dəfə kim tərəfindən irəli sürülmüşdür?",
+    "options": {
+      "a": "Platon",
+      "b": "Siseron",
+      "c": "Aristotel",
+      "d": "Kant",
+      "e": "Protagor"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 2,
+    "question_text": "\"Etika\" və \"əxlaq\" anlayışları gündəlik nitqdə sinonim kimi işlənilsə də, elmi biliklər çərçivəsində fərqi nə ilə bağlıdır?",
+    "options": {
+      "a": "Etika daha çox dini təlimləri əhatə edir",
+      "b": "Əxlaq yalnız hüquqi normaları əhatə edir",
+      "c": "Etika yalnız qədim Şərqdə formalaşıb",
+      "d": "Etika nəzəri bilikdir, əxlaq isə bu biliklərin öyrəndiyi ictimai şüur formasıdır",
+      "e": "Əxlaq yalnız insanın daxili hisslərindən ibarətdir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 3,
+    "question_text": "Etikanın tədqiqat obyekti hansıdır?",
+    "options": {
+      "a": "Əxlaq və mənəviyyat",
+      "b": "Fəlsəfi sistemlər",
+      "c": "Yalnız dini ayinlər",
+      "d": "Sosial psixologiya",
+      "e": "İqtisadi münasibətlər"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 4,
+    "question_text": "Orta əsrlərdə etik baxışlar əsasən hansı çərçivədə inkişaf etmişdir?",
+    "options": {
+      "a": "Humanizm fəlsəfəsi",
+      "b": "Siyasi nəzəriyyələr",
+      "c": "Elm və texnologiya arasında",
+      "d": "Hüquq normaları çərçivəsində",
+      "e": "Dini fəlsəfə çərçivəsində"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 5,
+    "question_text": "Etika elmində \"praktik aspekt\" nəyi öyrənir?",
+    "options": {
+      "a": "Yaşamaq sənətindən bəhs edir və insanın dünya ilə ahəngdar əlaqə qurmasına kömək edir",
+      "b": "Əxlaq normalarının qanunvericiliyini",
+      "c": "Fəlsəfi sistemlərin tarixi",
+      "d": "Təbii ehtiyacları necə ödəmək lazım olduğunu",
+      "e": "İctimai münasibətlərin hüquqi əsaslarını"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 6,
+    "question_text": "Kant etikanın əsasını nəyə əsaslandırırdı?",
+    "options": {
+      "a": "Hisslərə və emosiyalara",
+      "b": "İnam və ilahi iradəyə",
+      "c": "Ağıl və borc ideyasına",
+      "d": "Sosial ehtiyaclara",
+      "e": "Tarixi ənənələrə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 7,
+    "question_text": "Şərqdə əxlaq haqqında ilk sistemli kitabın müəllifi kim olmuşdur?",
+    "options": {
+      "a": "Əl-Fərabi",
+      "b": "İbn Sina",
+      "c": "Siseron",
+      "d": "Nəsirəddin Tusi",
+      "e": "Konfutsi"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 8,
+    "question_text": "Xeyirxahlıq nə ilə xarakterizə olunur?",
+    "options": {
+      "a": "Mərhəmət, lütf, nəzakət kimi davranışlarla",
+      "b": "Humanist düşüncələrin yayılması",
+      "c": "Sosial ədalətin təmin olunması",
+      "d": "Dini qaydalara riayət etməklə",
+      "e": "İnsanlara rəhbərlik etməklə"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 9,
+    "question_text": "Nizami Gəncəvinin fikrincə, yaxşılıq nə ilə nəticələnir?",
+    "options": {
+      "a": "Mükafatla",
+      "b": "Təriflə",
+      "c": "Hər yanda qapı açar",
+      "d": "Cəmiyyətin hörmətini qazandırar",
+      "e": "Elm yolunu işıqlandırar"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 10,
+    "question_text": "\"Vəzifə\" anlayışı ilk dəfə kim tərəfindən təqdim edilib?",
+    "options": {
+      "a": "Demokrit",
+      "b": "Sokrat",
+      "c": "Platon",
+      "d": "Kant",
+      "e": "Aristotel"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 11,
+    "question_text": "Vəzifə və borcun əsas xüsusiyyəti nədir?",
+    "options": {
+      "a": "Məcburilik",
+      "b": "Hüquqi məcburiyyət",
+      "c": "Cəmiyyətin təzyiqi",
+      "d": "Könüllülük",
+      "e": "Əmrə itaət"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 12,
+    "question_text": "\"Avtoritar vicdan\" nədir?",
+    "options": {
+      "a": "Cəmiyyətin tövsiyə etdiyi davranış forması",
+      "b": "Vicdanın azad iradəsi",
+      "c": "Xarici avtoritetin qorxunc səsi",
+      "d": "Daxili inanc və motivasiya",
+      "e": "Ailənin verdiyi tərbiyə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 13,
+    "question_text": "Məsuliyyətin mahiyyəti nədən ibarətdir?",
+    "options": {
+      "a": "Sosial qınaqdan qorxmaq",
+      "b": "Öz üzərinə götürülmüş vəzifəni yerinə yetirmək və nəticəsinə hazır olmaq",
+      "c": "Ədaləti təmin etmək",
+      "d": "Tərəddüdsüz qərar vermək",
+      "e": "Vəzifələri paylaşmaq"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 14,
+    "question_text": "Ləyaqət hansı iki mərhələdən ibarətdir?",
+    "options": {
+      "a": "Uğur və tərif",
+      "b": "Özünü qiymətləndirmə və ictimai tanınma",
+      "c": "Qanuni haqlar və dini vəzifələr",
+      "d": "Ailə və iş həyatı",
+      "e": "Tərbiyə və davranış"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 15,
+    "question_text": "İslam əxlaqının əsas mənbələri hansılardır?",
+    "options": {
+      "a": "Şəriət və fiqh",
+      "b": "Məscid və imamlar",
+      "c": "Əhli-beyt və imamlar",
+      "d": "Hədis və təfsir",
+      "e": "Quran və Sünnə"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 16,
+    "question_text": "Zəkat kimlər üçün verilir?",
+    "options": {
+      "a": "Din xadimləri üçün",
+      "b": "Ailə üzvləri üçün",
+      "c": "Dövlətdən gəlir əldə edənlər üçün",
+      "d": "Məscidlərin tikintisinə",
+      "e": "Möhtac dini yoldaşların xeyrinə"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 17,
+    "question_text": "İslam əxlaqında niyyətin rolu necədir?",
+    "options": {
+      "a": "Təkcə ibadət zamanı əhəmiyyətlidir",
+      "b": "Yalnız davranışla bağlıdır",
+      "c": "Əsasən sufilikdə nəzərə alınır",
+      "d": "Hərəkətin qiymətləndirilməsi ilə ayrılmaz şəkildə bağlıdır",
+      "e": "Fiqhə aid edilmir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 18,
+    "question_text": "Kantın fikrincə, əgər insan azad olmasa idi, nə baş verərdi?",
+    "options": {
+      "a": "Cəmiyyətdə passivləşərdi",
+      "b": "Əxlaq qanunu və mühakimə mümkün olmazdı",
+      "c": "İnamı zəifləyərdi",
+      "d": "Sosial məsuliyyət artardı",
+      "e": "Dinə ehtiyac qalmazdı"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 19,
+    "question_text": "İslamda 5 əsas ibadət hansılardır?",
+    "options": {
+      "a": "Namaz, oruc, həcc, zəkat, təvəkkül",
+      "b": "Zəkat, səbir, oruc, iman, sədəqə",
+      "c": "Namaz, zəkat, oruc, həcc, şəhadət",
+      "d": "İman, elm, sədəqə, namaz, təvəkkül",
+      "e": "Namaz, zəkat, oruc, səbir, sədəqə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 20,
+    "question_text": "Məhəmməd Peyğəmbərin qadınlara verdiyi dəyəri ifadə edən hədis hansıdır?",
+    "options": {
+      "a": "\"Qadınlar zəif yaradılmışdır, onlara mərhəmət edin.\"",
+      "b": "\"Qadınlar cəmiyyətin bəzəyidir.\"",
+      "c": "\"Cənnət anaların ayaqları altındadır.\"",
+      "d": "\"Qadınlar kişilərin kölgəsidir.\"",
+      "e": "\"Qadın evin dirəyidir.\""
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 21,
+    "question_text": "Vicdanın hərəkətlərinin neçə istiqaməti qeyd olunur?",
+    "options": {
+      "a": "2",
+      "b": "4",
+      "c": "3",
+      "d": "5",
+      "e": "6"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 22,
+    "question_text": "Yaxşılığın əsas meyarı aşağıdakılardan hansıdır?",
+    "options": {
+      "a": "İnsan həyatının bioloji ehtiyaclarını təmin etmək",
+      "b": "Cəmiyyətin iqtisadi inkişafına töhfə vermək",
+      "c": "İnsan münasibətlərində sərtlik və prinsipiallıq göstərmək",
+      "d": "İnsan mahiyyətinin inkişafına və özünü reallaşdırmasına kömək etmək",
+      "e": "Ənənəvi dəyərləri kor-koranə qəbul etmək"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 23,
+    "question_text": "Aşağıdakılardan hansılar fərdi-əxlaqi şüurun səviyyəsini xarakterizə edir?",
+    "options": {
+      "a": "Faydalanma və ziyan",
+      "b": "Vəzifə və məsuliyyət",
+      "c": "Humanizm və rifah",
+      "d": "Yaxşılıq və pislik",
+      "e": "Şərəf, vicdan, ləyaqət"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 24,
+    "question_text": "Etikada hansı iki əsas problem qruplaşdırılır?",
+    "options": {
+      "a": "Hüquq və məsuliyyət",
+      "b": "Normativ və nəzəri etika",
+      "c": "Fəlsəfə və psixologiya",
+      "d": "Şəxsi və ictimai davranış",
+      "e": "Ənənə və müasirlik"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 25,
+    "question_text": "Konfutsiçilikdə nə əsasdır?",
+    "options": {
+      "a": "Dünyanın varlığı və onun sevincləri üçün səy göstərmək",
+      "b": "Düzgün həyat tərzi",
+      "c": "Ailə bağları, hörmət və sədaqət",
+      "d": "Təbiətlə harmoniya",
+      "e": "Sadəlik və daxili sadəlik"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 26,
+    "question_text": "Legizm nədir?",
+    "options": {
+      "a": "Nizam-intizamin qanunlarla qorunması",
+      "b": "Azad yaşamağın əsas olması",
+      "c": "Harmoniya, sadəlik və daxili sakitlik",
+      "d": "Ruhların yenidən doğulması",
+      "e": "Bərabər sevgi və ümumi rifah"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 27,
+    "question_text": "Hinduizmdə Trimurti üçlüyünə hansı tanrılar daxildir?",
+    "options": {
+      "a": "Brahma, Vişna və Krişna",
+      "b": "Vişna, Krişna və Fales",
+      "c": "Brahma, Şiva və Vişna",
+      "d": "Tsin, Brahma və Budda",
+      "e": "Qautama, Şiva və Vişna"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 28,
+    "question_text": "Buddizmin yaradıcısı kimdir?",
+    "options": {
+      "a": "S.Qautama",
+      "b": "Brahma",
+      "c": "LooTzi",
+      "d": "Aristotel",
+      "e": "İbn Sina"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 29,
+    "question_text": "Hinduizmdə dünyanın hökmdarı və yaradıcısı hansı tanrıdır?",
+    "options": {
+      "a": "Şiva",
+      "b": "Vişnu",
+      "c": "Brahma",
+      "d": "Qautama",
+      "e": "Budda"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 30,
+    "question_text": "Avesta kitabı hansı dildə yazılmışdır?",
+    "options": {
+      "a": "Ərəb dilində",
+      "b": "Misir dilində",
+      "c": "Midiya dilində",
+      "d": "Azərbaycan dilində",
+      "e": "Pəhləvi dilində"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 31,
+    "question_text": "Zərdüşt dilində \"yaxşı fəzilətli düşüncə\" necə adlanır?",
+    "options": {
+      "a": "Humata",
+      "b": "Huhta",
+      "c": "Ahriman",
+      "d": "Ahura Mazda",
+      "e": "Brahman"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 32,
+    "question_text": "Zərdüşt dilində yaxşı qüvvələrin Allahı kim olmuşdur?",
+    "options": {
+      "a": "Ahriman",
+      "b": "Ahura Mazda",
+      "c": "Brahman",
+      "d": "Zərdüşt",
+      "e": "Humata"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 33,
+    "question_text": "Zərdüşt dinində pis qüvvələrə kim başçılıq edirdi?",
+    "options": {
+      "a": "Brahman",
+      "b": "Ahura Mazda",
+      "c": "Zərdüşt",
+      "d": "Ahriman",
+      "e": "Huhta"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 34,
+    "question_text": "Zərdüşt dinində insanın əbədi məqsədi nə olmuşdur?",
+    "options": {
+      "a": "Yaxşılığın pislik üzərində mübarizəsi",
+      "b": "Pisliyin yaxşılığa qarşı çıxması",
+      "c": "İnsanın səxavətli olması",
+      "d": "İnsanın əxlaqlı olması",
+      "e": "İnsanın özünü kamilləşdirməsi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 35,
+    "question_text": "Zərdüşt dinində bayramlar kimlər üçün nəzərdə tutulmuşdur?",
+    "options": {
+      "a": "Müəllimlər üçün",
+      "b": "Heyvandarlar və əkinçilik üçün",
+      "c": "Heyvandarlar və dulusçular üçün",
+      "d": "Yoxsullar və varlılar üçün",
+      "e": "Heykəltəraşlar üçün"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 36,
+    "question_text": "Zərdüşt təqvimində ildə neçə gün var idi?",
+    "options": {
+      "a": "365 gün",
+      "b": "362 gün",
+      "c": "360 gün",
+      "d": "361 gün",
+      "e": "363 gün"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 37,
+    "question_text": "Nuh peyğəmbərin məqbərəsi harada yerləşir?",
+    "options": {
+      "a": "Bakı",
+      "b": "İstanbul",
+      "c": "Dərbənd",
+      "d": "Naxçıvan",
+      "e": "Şamaxı"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 38,
+    "question_text": "Misirin Memfis şəhərində anadan olan, Bakıda Zodiak sistemini tərtib edən peyğəmbər kim olmuşdur?",
+    "options": {
+      "a": "İdris Peyğəmbər",
+      "b": "İlyas peyğəmbər",
+      "c": "Cərcis peyğəmbər",
+      "d": "Xızır Peyğəmbər",
+      "e": "Məhəmməd Peyğəmbər"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 39,
+    "question_text": "İnək dərisinə yazılmış qədim Midiyanın müqəddəs kitabı hansıdır?",
+    "options": {
+      "a": "Bibliya",
+      "b": "Quran",
+      "c": "Pali qanunu",
+      "d": "Avesta",
+      "e": "İncil"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 40,
+    "question_text": "Hinduizmin müqəddəs kitabı nədir?",
+    "options": {
+      "a": "Vedalar",
+      "b": "Pali qanunu",
+      "c": "Quran",
+      "d": "Avesta",
+      "e": "Bibliya"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 41,
+    "question_text": "Buddizmdə \"nirvana\" nə deməkdir?",
+    "options": {
+      "a": "Xilas olma ideası",
+      "b": "Düzgün həyat tərzi",
+      "c": "Düzgün davranış",
+      "d": "Təmiz münasibət və davranış",
+      "e": "Təhsilli olmaq"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 42,
+    "question_text": "Yeddi Müdrik siyahısına daxil olan dördlüyə kimlər daxildir?",
+    "options": {
+      "a": "Fales, Solon, Biant, Pittak",
+      "b": "Klebul, Perimder, Hilon, Sokrat",
+      "c": "Pifaqor, Aristotel, Sokrat, Fales",
+      "d": "Fales, Solon, Biant, Pifaqor"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 43,
+    "question_text": "Fəlsəfə terminini ilk dəfə təqdim edən kimdir?",
+    "options": {
+      "a": "Pifaqor",
+      "b": "Demokrit",
+      "c": "Aristotel",
+      "d": "Heraklit",
+      "e": "Kant"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 44,
+    "question_text": "Atomizmin və materialist fəlsəfəsinin banisi kimdir?",
+    "options": {
+      "a": "Platon",
+      "b": "Sokrat",
+      "c": "Aristotel",
+      "d": "Demokrit",
+      "e": "Kant"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 45,
+    "question_text": "Etika sözünü kim yaradıb?",
+    "options": {
+      "a": "I.Kant",
+      "b": "Demokrit",
+      "c": "Aristotel",
+      "d": "N.Tusi",
+      "e": "K.Marks"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 46,
+    "question_text": "Ekzistensializm fəlsəfi cərəyanın nümayəndəsidir",
+    "options": {
+      "a": "Aristotel",
+      "b": "Platon",
+      "c": "İ.Kant",
+      "d": "Heydeger",
+      "e": "Sokrat"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 47,
+    "question_text": "Markizm etikasının əsas ideyası nədir?",
+    "options": {
+      "a": "İnsanın vicdanı və azad seçiminin olması",
+      "b": "Bərabərlik və ədalətli cəmiyyətin qurulması",
+      "c": "Hörmət və sədaqət",
+      "d": "Ailə bağları",
+      "e": "Hər bir canlıya hörmətlə yanaşmaq"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 48,
+    "question_text": "Yəhudilərin dini kitabı nədir?",
+    "options": {
+      "a": "Tövrat",
+      "b": "Quran",
+      "c": "Zabur",
+      "d": "İncil",
+      "e": "Pali qanunu"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 49,
+    "question_text": "Aristotelin \"Nikomax etikası\" əsərində əsas fikir nədir?",
+    "options": {
+      "a": "İnsan ölçülü və ağıllı davranmalı",
+      "b": "İnsan yaxşını pisdən seçməli",
+      "c": "Azadlıq və humanizm",
+      "d": "Təhsilsiz və təhsilli arasındakı bərabərsizlik",
+      "e": "Dostluqda sədaqətli olmaq"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 50,
+    "question_text": "\"Mən bilirəm ki, mən heç nə bilmirəm\" ifadəsinin müəllifi kimdir?",
+    "options": {
+      "a": "Aristotel",
+      "b": "İ.Kant",
+      "c": "Hegel",
+      "d": "Demokrit",
+      "e": "Sokrat"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 51,
+    "question_text": "\"Etiket\" sözü hansı dildən gəlmişdir?",
+    "options": {
+      "a": "Yunan dilindən",
+      "b": "Ərəb dilindən",
+      "c": "Fransız dilindən",
+      "d": "Latın dilindən",
+      "e": "Fars dilindən"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 52,
+    "question_text": "\"Etiket\" anlayışı ilk dəfə hansı kral tərəfindən gündəlik həyata gətirilmişdir?",
+    "options": {
+      "a": "III Hattusil",
+      "b": "II Ramzes",
+      "c": "XIV Lüdovik",
+      "d": "I Aleksandr",
+      "e": "III Hattuşa"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 53,
+    "question_text": "Qədim Şumerlərə görə ilk davranış qaydaları kimlər tərəfindən insana miras qoyulmuşdur?",
+    "options": {
+      "a": "Kral və hökmdarlar",
+      "b": "Filosoflar",
+      "c": "Tanrılar",
+      "d": "Qəbilə başçıları",
+      "e": "Müəllimlər"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 54,
+    "question_text": "Qədim Azərbaycanın müqəddəs kitabı \"Avesta\" hansı prinsiplərə əsaslanırdı?",
+    "options": {
+      "a": "Yaxşı düşüncə, xoş söz, yaxşı hərəkət",
+      "b": "Güc, zəka, sərvət",
+      "c": "Din, əxlaq, elm",
+      "d": "Sədaqət, qələbə, itaət",
+      "e": "Təmizlik, zəhmət, çalışqanlıq"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 55,
+    "question_text": "Qədim İskandinav ədəbi abidəsi \"Edda\"da nədən bəhs olunurdu?",
+    "options": {
+      "a": "Diplomatik danışıqlardan",
+      "b": "Ticarət qaydalarından",
+      "c": "Masadakı davranış və tost qaydalarından",
+      "d": "Hərbi taktikadan",
+      "e": "Şeir və poeziya formalarından"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 56,
+    "question_text": "İlk tarixi sülh müqaviləsi hansı dövlətlər arasında bağlanmışdır?",
+    "options": {
+      "a": "Roma və Yunanıstan",
+      "b": "Misir və Hettlər",
+      "c": "Şumer və Akkad",
+      "d": "Çin və Hindistan",
+      "e": "Yunanıstan və Makedoniya"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 57,
+    "question_text": "Misir-Hett sülh müqaviləsi hansı tarixdə bağlanmışdır?",
+    "options": {
+      "a": "1350-ci il",
+      "b": "1259-cu il",
+      "c": "1012-ci il",
+      "d": "1500-cü il",
+      "e": "999-cu il"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 58,
+    "question_text": "Qədim Yunan səfirləri nümayəndəlik missiyasını hansı əşya ilə ifadə edirdilər?",
+    "options": {
+      "a": "Qızıl tac",
+      "b": "Hermes adlı dəmir əsa",
+      "c": "Gümüş qılınc",
+      "d": "Qonşu ölkə bayrağı",
+      "e": "Mis əsa"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 59,
+    "question_text": "Orta əsrlərdə İslam Şərqində \"ədəb\" mədəniyyətinə sahib insan necə xarakterizə olunurdu?",
+    "options": {
+      "a": "Yalnız yazı-pozu bilən adam",
+      "b": "Yüksək əxlaqlı və hərtərəfli inkişaf etmiş insan",
+      "c": "Döyüş qabiliyyəti olan igid",
+      "d": "Bütün biliklərə sahib adam",
+      "e": "Təkcə dini biliklərə sahib şəxs"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 60,
+    "question_text": "İslam ədəbiyyatında əsas məqsəd nə idi?",
+    "options": {
+      "a": "Elmi kəşfləri yaymaq",
+      "b": "Layiqli saray adamları yetişdirmək",
+      "c": "Hərbi qüdrəti artırmaq",
+      "d": "İqtisadiyyatı inkişaf etdirmək",
+      "e": "İncəsənəti zənginləşdirmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 61,
+    "question_text": "Yapon etiket qaydaları nə ilə xarakterizə olunurdu?",
+    "options": {
+      "a": "Sadəlik və sərbəstliklə",
+      "b": "Güclü fiziki hazırlıqla",
+      "c": "Həddindən artıq incəlik",
+      "d": "Müharibə qaydaları ilə",
+      "e": "Açıq-aşkar sərbəstliklə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 62,
+    "question_text": "Qədim Çin etiketinin neçə mərasimi var idi?",
+    "options": {
+      "a": "10 min",
+      "b": "5 min",
+      "c": "20 min",
+      "d": "30 mindən çox",
+      "e": "50 mindən çox"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 63,
+    "question_text": "Müasir etiket hansı dövrdən miras qalmışdır?",
+    "options": {
+      "a": "Orta əsrlərdən",
+      "b": "Qədim dövrlərdən indiyə qədər",
+      "c": "Yalnız İslam dövründən",
+      "d": "Yeni dövrdən",
+      "e": "Yalnız Avropadan"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 64,
+    "question_text": "Cəmiyyətdə düzgün davranmaq bacarığının faydası hansıdır?",
+    "options": {
+      "a": "İnsanlara hakim olmaq",
+      "b": "Qarşılıqlı əlaqəni asanlaşdırmaq",
+      "c": "Daha çox sərvət toplamaq",
+      "d": "Yalnız saray həyatı üçün keçərlidir",
+      "e": "Yalnız elmi biliklər vermək üçündür"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 65,
+    "question_text": "\"Əxlaqi-Nasiri\"nin əsas mövzusu nədir?",
+    "options": {
+      "a": "İlahiyyat və hüquq",
+      "b": "Ədəbi yaradıcılıq",
+      "c": "Əməli hikmət",
+      "d": "Musiqi nəzəriyyəsi",
+      "e": "Astrologiya"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 66,
+    "question_text": "N.Tusi insanın ən böyük fərqləndirici xüsusiyyətini nə hesab edirdi?",
+    "options": {
+      "a": "Güc",
+      "b": "Nitq",
+      "c": "Mal-dövlət",
+      "d": "Hərbi bacarıq",
+      "e": "Əcdad"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 67,
+    "question_text": "\"Qabusnamə\" əsərinin müəllifi kimdir?",
+    "options": {
+      "a": "İbn Sina",
+      "b": "Əl-Fərabi",
+      "c": "Keykavus ibn İsgəndər",
+      "d": "Nizami Gəncəvi",
+      "e": "Ömər Xəyyam"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 68,
+    "question_text": "\"Qabusnamə\" əsərində hansı mövzulara toxunulmur?",
+    "options": {
+      "a": "Qonaq olmaq və qonaq qəbul etmək",
+      "b": "Qul almaq və mal satmaq",
+      "c": "Astronomiya və nücum",
+      "d": "Heykəltəraşlıq",
+      "e": "Şairlik və həkimlik"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 69,
+    "question_text": "Abbasqulu ağa Bakıxanovun əsas əxlaqi-fəlsəfi əsəri hansıdır?",
+    "options": {
+      "a": "Gülüstani-İrəm",
+      "b": "Təhzibi-Əxlaq",
+      "c": "Qanuni-Qüds",
+      "d": "Əxlaqi-Nasiri",
+      "e": "Kəşfül-qəraib"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 70,
+    "question_text": "Tusi ailəni nəyə bənzədir?",
+    "options": {
+      "a": "Dövlətə",
+      "b": "Məktəbə",
+      "c": "Bədənə",
+      "d": "Saraya",
+      "e": "Kəndə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 71,
+    "question_text": "Nəsirəddin Tusinin məşhur hikmətlərindən biri hansıdır?",
+    "options": {
+      "a": "Pisliyə həsr olunmayan həyatı faydasız hesab edirdi",
+      "b": "Gələcəyini düşünməyən bədbəxtdir",
+      "c": "Mal-dövlət insanın əsas dəyəridir",
+      "d": "Hər kəsi qınamaq lazımdır",
+      "e": "Dostun düşməndən önəmlidir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 72,
+    "question_text": "\"Qabusnamə\" əsəri hansı dövrdə yazılmışdır?",
+    "options": {
+      "a": "IX əsr",
+      "b": "X əsr",
+      "c": "XI əsr",
+      "d": "XIII əsr",
+      "e": "XV əsr"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 73,
+    "question_text": "\"Qabusnamə\" əsərində hansı elmlərdən də bəhs edilir?",
+    "options": {
+      "a": "Riyaziyyat və fizika",
+      "b": "Tibb, nücum və geodeziya",
+      "c": "Hüquq və idarəçilik",
+      "d": "Psixologiya və pedaqogika",
+      "e": "Kimya və biologiya"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 74,
+    "question_text": "\"Təhzibi-Əxlaq\" əsərinin mövzularından biri hansıdır?",
+    "options": {
+      "a": "Şöhrət haqqında",
+      "b": "Musiqi haqqında",
+      "c": "Heykəltəraşlıq haqqında",
+      "d": "Dövlət idarəçiliyi haqqında",
+      "e": "Siyasət haqqında"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 75,
+    "question_text": "Bakıxanovun nəsihətlərinə görə yoxsulluqdan şikayətlənməməyin səbəbi nədir?",
+    "options": {
+      "a": "Yoxsulluq müqəddəsdir",
+      "b": "Səndən daha kasıbı var",
+      "c": "Yoxsulluq xoşbəxtlik gətirir",
+      "d": "Çünki dövlət belə istəyir",
+      "e": "Yoxsulluq zəka artırır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 76,
+    "question_text": "A.Bakıxanovun \"Nəsihətnamə\"sində nəsihət vermək necə tövsiyə olunur?",
+    "options": {
+      "a": "Hər kəsin içində",
+      "b": "Təkbaşına, tənhalıqda",
+      "c": "Məclisdə qışqıraraq",
+      "d": "Yazılı şəkildə",
+      "e": "Dost vasitəsilə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 77,
+    "question_text": "\"Ölkə idarə etmə haqqında\" bölmə hansı əsərdədir?",
+    "options": {
+      "a": "Təhzibi-əxlaq",
+      "b": "Qabusnamə",
+      "c": "Əxlaqi-Nasiri",
+      "d": "Nəsihətnamə",
+      "e": "Bağdadın tarixi"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 78,
+    "question_text": "Estetikanın ən erkən konseptual anlayışları kimlər tərəfindən tərtib edilmişdir?",
+    "options": {
+      "a": "Aristotel tərəfindən",
+      "b": "Pifaqorçular tərəfindən",
+      "c": "Platon tərəfindən",
+      "d": "Heriklisdən başlayaraq",
+      "e": "Sokratın davamçıları tərəfindən"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 79,
+    "question_text": "Platonun ideyalar haqqında təlimatına görə, ideyalar nədir?",
+    "options": {
+      "a": "Tarixi hadisələr",
+      "b": "Əbədi ağılla dərk edilən mahiyyətlər",
+      "c": "İnsanların şəxsi fikirləri",
+      "d": "Fiziki əşyaların kopyaları",
+      "e": "Təbiət hadisələrinin təsadüfi nəticələri"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 80,
+    "question_text": "Antik estetika incəsənəti necə izah edirdi?",
+    "options": {
+      "a": "Təbiətin təqlidi (Mimesis) kimi",
+      "b": "İnsan hisslərinin ifadəsi kimi",
+      "c": "Yalnız dini təcrübə kimi",
+      "d": "Tamamilə subyektiv proses kimi",
+      "e": "Rasional elmi araşdırma kimi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 81,
+    "question_text": "Pifaqorçuların estetikaya yanaşması necə idi?",
+    "options": {
+      "a": "Yalnız maddi dünya ilə bağlı",
+      "b": "Gizli təlimlərə və ruhların köçməsinə inanırdılar",
+      "c": "Tamamilə ictimai mülkiyyətə qarşı idilər",
+      "d": "Kitablarında estetik prinsipləri açıq yazırdılar",
+      "e": "Sadəcə siyasi hakimiyyətin bərpasına yönəlmişdi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 82,
+    "question_text": "Platonun fikrincə, ən mükəmməl əsər nədir?",
+    "options": {
+      "a": "İnsan bədəni",
+      "b": "İncəsənət əsəri",
+      "c": "Kosmos",
+      "d": "Mədəniyyət",
+      "e": "Dövlət quruluşu"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 83,
+    "question_text": "Azərbaycan mədəniyyətinin estetikası nəyə əsaslanır?",
+    "options": {
+      "a": "Yalnız islam dininə",
+      "b": "Müxtəlif inanclara və dinlərə",
+      "c": "Siyati ideologiyalara",
+      "d": "Yalnız Qədim Yunan fəlsəfəsinə",
+      "e": "Yalnız Qərb texnoloji irsinə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 84,
+    "question_text": "Platon ideyaların dünyasını necə xarakterizə edir?",
+    "options": {
+      "a": "Şəxsiyyətlərlə dolu və tarixi",
+      "b": "Kosmik həyat qanunlarını özündə cəmləşdirən şəxsiyyətsiz dünya",
+      "c": "Yalnız insana aid olan subyektiv dünya",
+      "d": "Daim dəyişən və qeyri-sabit dünya",
+      "e": "Tamamilə duyğu və hisslərdən ibarət dünya"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 85,
+    "question_text": "Antik estetikanın əsasını təşkil edən kamilləşmə anlayışları hansılardır?",
+    "options": {
+      "a": "Təkcə harmoniya",
+      "b": "Nisbətlər (proporsiyalar), harmoniya, birlik və müxtəliflik, bütövlük",
+      "c": "İncəsənətin mənəvi tərəfi",
+      "d": "Yalnız təbiətin görünüşü",
+      "e": "Rənglərin təsadüfi uyğunluğu"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 86,
+    "question_text": "Azərbaycan estetik düşüncəsində ən önəmli amillərdən biri nədir?",
+    "options": {
+      "a": "Tək Tanrıya inam və kainat nizamına hörmət",
+      "b": "Yalnız Avropa estetik ənənələri",
+      "c": "İncəsənətin texniki tərəfi",
+      "d": "İncəsənətin kommersiya tərəfi",
+      "e": "Yalnız siyati ideologiyaların təsiri"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 87,
+    "question_text": "Marksist estetika incəsənətin hansı xüsusiyyətinə önəm verir?",
+    "options": {
+      "a": "Yalnız estetik zövq yaratmağa",
+      "b": "Kütlələrə təsir etmək və onları hərəkətə gətirmək qabiliyyətinə",
+      "c": "Ticarət məqsədi ilə yaradılmasına",
+      "d": "Fərdi sənətkarlığa",
+      "e": "Tamamilə texniki bacarıqlara əsaslanır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 88,
+    "question_text": "Marksist estetikanın incəsənətə dair tarixi yanaşması necədir?",
+    "options": {
+      "a": "Tarixi tənqidsizdir",
+      "b": "İncəsənət tarixi nikbinliklə olmalı və kommunizmə xidmət etməlidir",
+      "c": "Tarixdən uzaqdır və yalnız müasir dövrə aid olmalıdır",
+      "d": "Tarixi yalnız subyektiv duyğularla əlaqəlidir",
+      "e": "Tarixi yalnız fərdi sənətkarlığa bağlıdır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 89,
+    "question_text": "Leninin partiya prinsipi estetika sahəsində hansı fikirləri davam etdirmişdir?",
+    "options": {
+      "a": "İncəsənətin siyasi məzmunu olmamalıdır",
+      "b": "İncəsənətin sinfi xarakteri və partiyaya xidmət ideyasını",
+      "c": "İncəsənətin yalnız fərdi yaradıcılıq olduğunu",
+      "d": "İncəsənətin kommersiya funksiyasını",
+      "e": "İncəsənət yalnız təhsil vasitəsi olmalıdır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 90,
+    "question_text": "Berqsonun intuisivizmində estetikaya dair nə vurğulanır?",
+    "options": {
+      "a": "Şüursuzluğun və həyatın inqilabi nailiyyətlərinin önəmi",
+      "b": "Yalnız intellektual düşüncənin",
+      "c": "İncəsənətin iqtisadi tərəfi",
+      "d": "Fərdi zövqün",
+      "e": "İncəsənət yalnız texniki mükəmməlliklə ölçülür"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 91,
+    "question_text": "Pozitivist və Marksist estetikanın ümumi cəhəti nədir?",
+    "options": {
+      "a": "İncəsənətin tam müstəqil olduğunu qəbul etmək",
+      "b": "İncəsənətin sosial və siyati şərtlərlə bağlı olduğunu vurğulamaq",
+      "c": "İncəsənətin yalnız şəxsi duyğularla bağlı olduğunu demək",
+      "d": "İncəsənətin yalnız təbiəti təqlid etdiyini düşünmək",
+      "e": "İncəsənət yalnız dini baxışlarla müəyyən olunur"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 92,
+    "question_text": "Marksist estetika incəsənətdə hansı rolu partiyanın tutduğunu hesab edir?",
+    "options": {
+      "a": "İncəsənət tam azad olmalıdır",
+      "b": "Partiya incəsənəti düzgün istiqamətə yönəldir",
+      "c": "Partiyanın incəsənətlə heç bir əlaqəsi yoxdur",
+      "d": "Partiya yalnız iqtisadi siyasətlə məşğuldur",
+      "e": "Partiya incəsənəti yalnız fərdi duyğuya əsaslanır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 93,
+    "question_text": "İntuitiv estetika -- Berqsonun fikrinə görə, gözəlliyin təbiəti və mənşəyi necədir?",
+    "options": {
+      "a": "Məhsuldar və aydın şəkildə izah oluna bilər",
+      "b": "Məhsuldar deyil və psixoloji komplekslərin sərbəst oyununa çevrilir",
+      "c": "Yalnız fiziki gözəlliklə bağlıdır",
+      "d": "İncəsənətin sosial funksiyasıdır",
+      "e": "Tamamilə iqtisadi faktorlarla müəyyən olunur"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 94,
+    "question_text": "Marksist qnoseologiyanın incəsənətdə rolu nədir?",
+    "options": {
+      "a": "İncəsənətin təsadüfi olmasını göstərmək",
+      "b": "İncəsənətin obrazlı təbiətinin praktikaya əsaslanaraq şərhini vermək",
+      "c": "İncəsənətin yalnız estetik zövq verməsini vurğulamaq",
+      "d": "İncəsənətin fərdi yaradıcılıq olduğunu göstərmək",
+      "e": "İncəsənət yalnız texniki bacarıqlara əsaslanır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 95,
+    "question_text": "Ekzistensializm termini haradan götürülüb?",
+    "options": {
+      "a": "Yunan dilindən",
+      "b": "Latın dilindən",
+      "c": "Fransız dilindən",
+      "d": "Alman dilindən",
+      "e": "İngilis dilindən"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 96,
+    "question_text": "Ekzistensializm anlayışını kim tanıdıb?",
+    "options": {
+      "a": "Karl Marks",
+      "b": "Qabriel Marsel",
+      "c": "Friedrich Nietzsche",
+      "d": "Søren Kierkegaard",
+      "e": "Jean-Paul Sartre"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 97,
+    "question_text": "Ekzistensializmin mahiyyəti nədir?",
+    "options": {
+      "a": "Mahiyyət varlıqdan üstün gəlir",
+      "b": "Varlığın mahiyyətdən üstün olmasıdır",
+      "c": "İnsan mahiyyətini dəyişdirə bilməz",
+      "d": "İnsanın tarixi ən önəmlidir",
+      "e": "İnsan yalnız cəmiyyətlə müəyyən olunur"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 98,
+    "question_text": "Ekzistensializmə görə şəxsiyyət tarixlə necə əlaqəlidir?",
+    "options": {
+      "a": "Tarix şəxsiyyətdən üstündür",
+      "b": "Şəxsiyyət tarixdən üstündür",
+      "c": "Tarix və şəxsiyyət eynidir",
+      "d": "Tarix şəxsiyyəti formalaşdırır",
+      "e": "Tarix şəxsiyyət üçün əhəmiyyətsizdir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 99,
+    "question_text": "Ekzistensializmdə \"varlıq\" nə deməkdir?",
+    "options": {
+      "a": "Abstrakt ideya",
+      "b": "Mövcud olmaq, aktiv olmaq",
+      "c": "Tarixi hadisə",
+      "d": "Fərdi mahiyyət",
+      "e": "Yalnız ideya və nəzəriyyə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 100,
+    "question_text": "Ekzistensializmin əsas diqqət mərkəzi nədir?",
+    "options": {
+      "a": "Allahın varlığı",
+      "b": "İnsan varlığı və onun həyatda rolu",
+      "c": "Cəmiyyətin inkişafı",
+      "d": "Təbiətin qanunları",
+      "e": "Texnologiyanın inkişafı"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 101,
+    "question_text": "Qabriel Marselin \"Varlıq və obyektivlik\" kitabı nə vaxt nəşr olunub?",
+    "options": {
+      "a": "1920",
+      "b": "1925",
+      "c": "1930",
+      "d": "1940",
+      "e": "1950"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 102,
+    "question_text": "Fenomenoloji estetikanın əsas estetik dəyəri nə hesab edilir?",
+    "options": {
+      "a": "Harmoniya",
+      "b": "Gözəllik",
+      "c": "Funksionallıq",
+      "d": "Realizm",
+      "e": "Təsadüfi təsir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 103,
+    "question_text": "Marksist-leninizm estetikasında gözəlliyə hansı aspektdən yanaşılır?",
+    "options": {
+      "a": "Təkcə fərdi duyğu kimi",
+      "b": "Sosial və əmək mahiyyəti ilə bağlı",
+      "c": "Fəlsəfi yox, yalnız praktiki",
+      "d": "Tarixdən tam müstəqil",
+      "e": "Yalnız dini baxışla"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 104,
+    "question_text": "M. Heydeggerin fenomenoloji estetikadakı fikri nədir?",
+    "options": {
+      "a": "Gözəllik yalnız şüurun məhsuludur",
+      "b": "Həqiqət bədii yaradıcılığın mənbəyidir",
+      "c": "Estetika yalnız gözəlliklə əlaqəlidir",
+      "d": "Gözəllik iqtisadi amillərlə müəyyən edilir",
+      "e": "Gözəllik yalnız texnoloji nailiyyətlərdən asılıdır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 105,
+    "question_text": "Qadamer fenomenoloji estetika çərçivəsində gözəlliyi necə qiymətləndirir?",
+    "options": {
+      "a": "Tarixi və sosial konstrukt kimi",
+      "b": "Ontoloji funksiyası olan körpü kimi",
+      "c": "Yalnız fərdi zövq",
+      "d": "Təsadüfi və dəyişkən anlayış",
+      "e": "İncəsənətin kommersiya məqsədi ilə yaradılması"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 106,
+    "question_text": "Fenomenoloji estetikanın gözəllik haqqında fikirlərini kimlər inkişaf etdirmişdir?",
+    "options": {
+      "a": "R. İnqarden və N. Hartmann",
+      "b": "K. Marks və F. Engels",
+      "c": "İ. Kant və G. V. F. Hegel",
+      "d": "S. Kierkegaard və F. Nietzsche",
+      "e": "Plato və Aristotel"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 107,
+    "question_text": "Fenomenoloji estetika gözəlliyin hansı xüsusiyyətlərini sübut etmişdir?",
+    "options": {
+      "a": "Tarixi, sosial və etnik nisbiliyi",
+      "b": "Təkcə tarixi sabitliyi",
+      "c": "Ümumdünya dəyişməzliyi",
+      "d": "Fərdi zövq və seçim",
+      "e": "Yalnız texniki tərəfi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 108,
+    "question_text": "Fenomenoloji estetika hansı fəlsəfi cərəyanla yaxından əlaqəlidir?",
+    "options": {
+      "a": "Marksizm",
+      "b": "Existensializm",
+      "c": "Skolastika",
+      "d": "Rasionallıq",
+      "e": "Romantizm"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 109,
+    "question_text": "Fenomenoloji estetika hansı xüsusiyyətə görə marksist-leninizm estetikasından fərqlənir?",
+    "options": {
+      "a": "Gözəlliyi yalnız fərdi hiss kimi qəbul etməsi",
+      "b": "Gözəlliyi \"öz növündə mükəmməl\" kimi dəyərləndirməsi",
+      "c": "Sosial aspektləri tam inkar etməsi",
+      "d": "Tarixi aspektləri qəbul etməməsi",
+      "e": "Yalnız iqtisadi əsaslarla qiymətləndirilməsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 110,
+    "question_text": "Qadamerin fenomenoloji estetika üzrə əsərlərində əsasən hansı estetik fikir müdafiə olunur?",
+    "options": {
+      "a": "Gözəllik yalnız təbiət hadisəsidir",
+      "b": "Gözəllik ontoloji funksiyaya malikdir",
+      "c": "Gözəllik siyasi vasitədir",
+      "d": "Gözəllik təhsil vasitəsidir",
+      "e": "Gözəllik yalnız sənaye məhsullarında mövcuddur"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 111,
+    "question_text": "Strukturalizm estetikada hansı fenomenə qarşı çıxır?",
+    "options": {
+      "a": "Abstraksiyaya",
+      "b": "Realizm illüziyalarına və həqiqət fetişizminə",
+      "c": "Postmodernizmə",
+      "d": "Klassik estetikanın prinsiplərinə",
+      "e": "Yalnız dini təsəvvürlərə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 112,
+    "question_text": "Strukturalist estetikanın nümayəndələri incəsənəti necə xarakterizə edir?",
+    "options": {
+      "a": "Qapalı sistem, immanent və bölünməz",
+      "b": "Açıq sistem, sosial və tarixdən asılı",
+      "c": "İqtisadi məhsul",
+      "d": "İncəsənət təbiətin təqlididir",
+      "e": "Yalnız dini və mənəvi sistem kimi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 113,
+    "question_text": "Strukturalist estetika realizmin hansı aspektini tənqid edir?",
+    "options": {
+      "a": "Realizmin təkcə incəsənətdə mövcudluğunu",
+      "b": "Realizmin gerçəklik və inandırıcılıq fetişizmini",
+      "c": "Realizmin tarixi aspektini",
+      "d": "Realizmin ictimai təsirini",
+      "e": "Realizmin texniki tərəfini"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 114,
+    "question_text": "Strukturalist estetikanın əsas məqsədi nədir?",
+    "options": {
+      "a": "İncəsənətin sosial funksiyalarını vurğulamaq",
+      "b": "İncəsənətin daxili məntiqini və işarə sistemini araşdırmaq",
+      "c": "İncəsənətin iqtisadi əsaslarını göstərmək",
+      "d": "İncəsənətin yalnız subyektivliyini önə çəkmək",
+      "e": "İncəsənəti yalnız texniki bacarıq kimi qiymətləndirmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 115,
+    "question_text": "Estetikanın mərkəzi problemi nə ilə bağlıdır?",
+    "options": {
+      "a": "İncəsənətin iqtisadi tərəfi ilə",
+      "b": "İncəsənətlə reallıq (gerçəklik) arasındakı əlaqə ilə",
+      "c": "İncəsənətin texniki tərəfi ilə",
+      "d": "İncəsənətin yalnız sosial funksiyası ilə",
+      "e": "İncəsənətin rəng və forma harmoniyası ilə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 116,
+    "question_text": "Gözəllik probleminin əsas çətinliyi nədir?",
+    "options": {
+      "a": "Gözəlliyin yalnız təbiətdə mövcud olması",
+      "b": "Gözəlliyin nə olduğu və onun reallıqda və incəsənətdə necə təzahür etdiyi məsələsinin aydın olmaması",
+      "c": "Gözəlliyin yalnız insan əllərində yaranması",
+      "d": "Gözəlliyin iqtisadi təsirləri",
+      "e": "Gözəlliyin yalnız musiqidə ifadə olunması"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 117,
+    "question_text": "Platonun gözəllik anlayışına görə gözəllik nədir?",
+    "options": {
+      "a": "Ölçü və nizam",
+      "b": "Yaradanın pafoslu vəziyyətdə gördüyü \"bir fikrin işıqlanması\"",
+      "c": "Təkcə təbiətdə mövcud olan keyfiyyət",
+      "d": "İncəsənətin texniki mahiyyəti",
+      "e": "İnsan duyğularının təsadüfi ifadəsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 118,
+    "question_text": "Aristotelin gözəllik haqqında fikri nəyi vurğulayır?",
+    "options": {
+      "a": "Gözəllik yalnız təbiətdə var",
+      "b": "Gözəllik ölçü və nizamda, proporsiyalarda olmalıdır",
+      "c": "Gözəllik insan əlləri ilə yaradılır",
+      "d": "Gözəllik yalnız incəsənət əsərlərində olur",
+      "e": "Gözəllik təkcə nəzəriyyədə mövcuddur"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 119,
+    "question_text": "Estetik ideal nəyi ifadə edir?",
+    "options": {
+      "a": "İncəsənətin texniki tərəfini",
+      "b": "Hər bir sənətçinin əsərində təcəssüm etdirmək istədiyi gözəllik anlayışını",
+      "c": "İncəsənətin iqtisadi mahiyyətini",
+      "d": "İncəsənətin sosial təsirlərini",
+      "e": "İncəsənətin təsadüfi görünüşünü"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 120,
+    "question_text": "Məzmun və forma estetik problemində nəyi ifadə edir?",
+    "options": {
+      "a": "İncəsənətin yalnız texniki tərəflərini",
+      "b": "İncəsənətin daxili (məzmunsal) və xarici (formal) quruluş elementlərini",
+      "c": "İncəsənətin iqtisadi və sosial aspektlərini",
+      "d": "İncəsənətin tarixi inkişafını",
+      "e": "İncəsənətin yalnız vizual təsirini"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 121,
+    "question_text": "Estetik qavrayışın rolu nədir?",
+    "options": {
+      "a": "İnsanların incəsənət əsərlərini qavrama və qiymətləndirmə qabiliyyəti",
+      "b": "İncəsənətin iqtisadi dəyəri",
+      "c": "İncəsənətin texniki tərəfi",
+      "d": "İncəsənətin yalnız sosial funksiyası",
+      "e": "İncəsənətin təsadüfi mənalarını anlamaq"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 122,
+    "question_text": "Bədii obraz estetikada nəyi ifadə edir?",
+    "options": {
+      "a": "İncəsənətin yalnız texniki quruluşunu",
+      "b": "Məzmun və forma birliyinin xüsusi təzahürünü",
+      "c": "İncəsənətin yalnız tarixi inkişafını",
+      "d": "İncəsənətin iqtisadi əsasını",
+      "e": "İncəsənətin simvolik mənasını"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 123,
+    "question_text": "İncəsənətin növlərinə aid olmayan hansı kateqoriyadır?",
+    "options": {
+      "a": "Epos",
+      "b": "Lirika",
+      "c": "Dram",
+      "d": "Melodiya",
+      "e": "Rəssamlıq"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 124,
+    "question_text": "Estetikada incəsənət metod və üslubu məsələsinə aid olan nümunələrdən biri hansıdır?",
+    "options": {
+      "a": "Renessans",
+      "b": "Roman",
+      "c": "Melodiya",
+      "d": "Ritm",
+      "e": "Barok"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 125,
+    "question_text": "Estetikanın əsas estetik kateqoriyalarına aşağıdakılardan hansı aid deyil?",
+    "options": {
+      "a": "Çox gözəl",
+      "b": "Faciəli",
+      "c": "Estetik tərbiyə",
+      "d": "Komik",
+      "e": "Texniki səmərəlilik"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 126,
+    "question_text": "\"Çox gözəl\" estetik kateqoriyası ilə bağlı doğru olan ifadə hansıdır?",
+    "options": {
+      "a": "İçində qorxu saxlayır",
+      "b": "İnsan azadlığının sahəsidir",
+      "c": "İnsan zövqündən asılı deyil",
+      "d": "Yalnız təbiət üçün istifadə olunur",
+      "e": "Rəng və forma harmoniyasına əsaslanır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 127,
+    "question_text": "\"Çirkin (dəhşətli)\" kateqoriyasının qədim dövrlərdəki mənası nə idi?",
+    "options": {
+      "a": "Gözəlliyin sinonimi",
+      "b": "İnsan üçün şüurlu təhlükə",
+      "c": "Estetik mükəmməllik",
+      "d": "İncəsənətin əsas məqsədi",
+      "e": "Fərdi emosiyaların təsadüfi ifadəsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 128,
+    "question_text": "Faciə estetik kateqoriyası ilə bağlı aşağıdakılardan hansı doğru deyil?",
+    "options": {
+      "a": "Ümidsizliklə doludur",
+      "b": "Ölümü soyuq əks etdirir",
+      "c": "Ölüm həyatı mənasız edir",
+      "d": "İnsan varlığının mənasını daha aydın göstərir",
+      "e": "Gülüş və əyləncə yaradır"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 129,
+    "question_text": "Harmoniya estetik elmdə necə qəbul edilir?",
+    "options": {
+      "a": "Fasiləsiz ziddiyyət",
+      "b": "Müxtəlifliyin birliyi və ziddiyyətlərin razılığı",
+      "c": "İncəsənətin ən kiçik kateqoriyası",
+      "d": "Yalnız riyazi ölçüdür",
+      "e": "Yalnız musiqi və rənglə əlaqəlidir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 130,
+    "question_text": "İncəsənətin psixologiyası kateqoriyası nəyə aiddir?",
+    "options": {
+      "a": "Yaradıcı fantaziya və ilham",
+      "b": "İncəsənət janrları",
+      "c": "İncəsənətin quruluşu",
+      "d": "Estetik tərbiyə",
+      "e": "İncəsənətin tarixi və iqtisadi şərtləri"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 131,
+    "question_text": "Estetik tərbiyənin məqsədi nədir?",
+    "options": {
+      "a": "İncəsənətin növlərini öyrənmək",
+      "b": "Şəxsiyyətin mənəvi və estetik inkişafını təmin etmək",
+      "c": "İncəsənətin dialektikasını izah etmək",
+      "d": "Estetik anlayışların tarixi təhlili",
+      "e": "İncəsənətin texniki tərəfini artırmaq"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 132,
+    "question_text": "Mişel Montenin etikası necə adlanır?",
+    "options": {
+      "a": "empirik",
+      "b": "nəzəri",
+      "c": "praktiki",
+      "d": "tətbiqi",
+      "e": "rasional"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 133,
+    "question_text": "M. Montenin hansı əsərində insanın öz təcrübəsini tənqidi şəkildə işləyib qiymətləndirmək bacarığını vurğulayır?",
+    "options": {
+      "a": "\"Etika\"",
+      "b": "\"Təcrübələr\"",
+      "c": "\"Fəlsəfənin əsasları\"",
+      "d": "\"Azadlıq və zərurət\"",
+      "e": "\"Teoloji-siyasi traktat\""
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 134,
+    "question_text": "\"Təcrübələr\" əsərinin müəllifi kimdir?",
+    "options": {
+      "a": "Makiavelli",
+      "b": "Tomas Hobbs",
+      "c": "M. Monten",
+      "d": "Rene Dekart",
+      "e": "C. Lokk"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 135,
+    "question_text": "\"Maddi aləmin bütün cisimləri və insanların ruhları əslində moduslardır.\" - fikri kimə məxsusdur?",
+    "options": {
+      "a": "N. Makiavelli",
+      "b": "M. Monten",
+      "c": "R. Dekart",
+      "d": "Spinoza",
+      "e": "C. Lokk"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 136,
+    "question_text": "\"Etika\", \"Teoloji-siyasi traktat\" və s. əsərlərin müəllifi kimdir?",
+    "options": {
+      "a": "M. Monten",
+      "b": "N. Makiavelli",
+      "c": "C. Lokk",
+      "d": "R. Dekart",
+      "e": "Spinoza"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 137,
+    "question_text": "\"Azadlıq və zərurət haqqında\", \"Fəlsəfənin əsasları\" və s. əsərlərin müəllifi kimdir?",
+    "options": {
+      "a": "N. Makiavelli",
+      "b": "M. Monten",
+      "c": "R. Dekart",
+      "d": "Spinoza",
+      "e": "T. Hobbs"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 138,
+    "question_text": "\"Qəlbin istəkləri\", \"Metod haqqında mühakimələr\" əsərinin müəllifi kimdir?",
+    "options": {
+      "a": "N. Makiavelli",
+      "b": "T. Hobbs",
+      "c": "Spinoza",
+      "d": "R. Dekart",
+      "e": "M. Monten"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 139,
+    "question_text": "Bu şəxs öz analitik psixologiyasında üç hissəni fərqləndirir: cisim, emosionallıq, ağıl. Söhbət kimdən gedir?",
+    "options": {
+      "a": "M. Monten",
+      "b": "Spinoza",
+      "c": "R. Dekart",
+      "d": "N. Makiavelli",
+      "e": "T. Hobbs"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 140,
+    "question_text": "Əsərlərdən biri C. Lokka məxsusdur.",
+    "options": {
+      "a": "\"Qəlbin istəkləri\"",
+      "b": "\"Təlim haqqında bəzi fikirlər\"",
+      "c": "\"Metod haqqində mühakimələr\"",
+      "d": "\"Təcrübələr\"",
+      "e": "\"Etika\""
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 141,
+    "question_text": "Əsərlərdən biri T. Hobbs yaradıcılığına aiddir.",
+    "options": {
+      "a": "\"Fəlsəfənin əsasları\"",
+      "b": "\"Etika\"",
+      "c": "\"Teoloji-siyasi traktat\"",
+      "d": "\"Qəlbin istəkləri\"",
+      "e": "\"İnsan zəkası haqqında mühakimə\""
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 142,
+    "question_text": "Stoiklər dörd məziyyəti əsas sayır. Bunların sırasında verilə bilməz.",
+    "options": {
+      "a": "Comərdlik",
+      "b": "Xoşbəxtlik",
+      "c": "Sağlam düşüncə",
+      "d": "Müdriklik",
+      "e": "Ədalətlilik"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 143,
+    "question_text": "Aşağıdakılardan hansı Platonun fikrincə dövlətdə icra olunmalı vəzifələr sırasında verilə bilməz?",
+    "options": {
+      "a": "Qanunvericilik",
+      "b": "İdarəetmə",
+      "c": "Demokratiklik",
+      "d": "Maddi təminat",
+      "e": "Düşməndən qorunma"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 144,
+    "question_text": "Ardıcıllığı davam etdirin: Axill, Odissey, Hektor, ...",
+    "options": {
+      "a": "Homer",
+      "b": "Hesoid",
+      "c": "Heraklit",
+      "d": "Aqamemnon",
+      "e": "Aristotel"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 145,
+    "question_text": "\"Vahid dünyanın əsasını loqos təşkil edir. Loqos dünyanı idarə edir.\" fikirləri kimə məxsusdur?",
+    "options": {
+      "a": "Hesoid",
+      "b": "Demokrit",
+      "c": "Aristotel",
+      "d": "Platon",
+      "e": "Heraklit"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 146,
+    "question_text": "\"Əxlaq fərdlərin ixtiyari hərəkətlərinə qarşı çıxış edən, həmin hərəkətləri həm onun özünə həm də cəmiyyətə fayda verə biləcək istiqamətə yönəldən qaydalar toplusudur.\" Verilən tərif kimə məxsusdur?",
+    "options": {
+      "a": "R. Dekart",
+      "b": "T. Hobbs",
+      "c": "M. Monten",
+      "d": "N. Makiavelli",
+      "e": "C. Lokk"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 147,
+    "question_text": "Əsərlərdən birinin müəllifi Spinoza deyil.",
+    "options": {
+      "a": "\"Etika\"",
+      "b": "\"Teoloji-siyasi traktat\"",
+      "c": "\"İntellektin tənzimlənməsi haqqında traktat\"",
+      "d": "\"Təcrübələr\"",
+      "e": "\"Allah, insan və xoşbəxtlik haqqında qısa traktat\""
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 148,
+    "question_text": "\"İnsan fəaliyyəti üç mərhələdən keçir: hissi qavrayışdan təxəyyülə, təxəyyüldən ağıla, ağıldan intellektə və sonra xalis təfəkkürə.\" fikirləri kimə məxsusdur?",
+    "options": {
+      "a": "C. Lokk",
+      "b": "N. Makiavelli",
+      "c": "Bruno",
+      "d": "R. Dekart",
+      "e": "T. Hobbs"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 149,
+    "question_text": "\"Vahid məqsəd, dünya nizamı-loqosu lazımınca qiymətləndirilmirsə, hər kəs öz maraqlarını güdürsə, həyatın ləzzətini hər şeydən üstün tutursa, insanlar heç vaxt normal yaşaya bilməzlər.\" fikirləri kimə məxsusdur?",
+    "options": {
+      "a": "Pifaqor",
+      "b": "Heraklit",
+      "c": "Demokrit",
+      "d": "Platon",
+      "e": "Aristotel"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 150,
+    "question_text": "Onun fikrincə, fəlsəfənin predmeti xeyir və şər, fayda və xoşbəxtlik, xeyir və yaxşılıq məsələləridir. İctimai həyatın ali məqsədi şəxsiyyətin əxlaqi kamilləşməsidir. Söhbət hansı filosofdan gedir?",
+    "options": {
+      "a": "Sokrat",
+      "b": "Platon",
+      "c": "Demokrit",
+      "d": "Aristotel",
+      "e": "Pifaqor"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 151,
+    "question_text": "Qədim Azərbaycan əhalisinin şüurunda formalaşan əsas dini-fəlsəfi ideya nə idi?",
+    "options": {
+      "a": "Ateizm",
+      "b": "Totemizm",
+      "c": "Fatalizm",
+      "d": "Realizm",
+      "e": "Rasionalizm"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 152,
+    "question_text": "Totem kimi seçilən heyvan nəyi simvolizə edirdi?",
+    "options": {
+      "a": "İctimai bərabərliyi",
+      "b": "Maddi rifahı",
+      "c": "İnsanların birlik rəmzini",
+      "d": "Dini ayinləri",
+      "e": "Əxlaqi təmizliyi"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 153,
+    "question_text": "Qadın kultu qədim dövrdə nəyi təcəssüm etdirirdi?",
+    "options": {
+      "a": "Səadət və azadlıq",
+      "b": "Qorxu və qadağalar",
+      "c": "Bərəkət və yaranışın özəyini",
+      "d": "Müharibə və qələbə",
+      "e": "Qanun və nizamı"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 154,
+    "question_text": "Bəhmənyarın fikrincə, insan ruhunun qüvvəsi nədədir?",
+    "options": {
+      "a": "Ruhlarda",
+      "b": "Ağıl və zəkada",
+      "c": "Bədən tərbiyəsində",
+      "d": "Təbiətdə",
+      "e": "Yuxularda"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 155,
+    "question_text": "Şəms Təbriziyə görə əsl biliklər necə əldə olunur?",
+    "options": {
+      "a": "Elmi tədqiqatla",
+      "b": "Təcrübə yolu ilə",
+      "c": "Vəhy yolu ilə",
+      "d": "Duyğu orqanları vasitəsilə",
+      "e": "Təhsil vasitəsilə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 156,
+    "question_text": "Hurufizmin banisi kimdir?",
+    "options": {
+      "a": "Fəzlullah Nəimi Təbrizi",
+      "b": "Şəms Təbrizi",
+      "c": "İmadəddin Nəsimi",
+      "d": "Saib Təbrizi",
+      "e": "Nizami Gəncəvi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 157,
+    "question_text": "Saib Təbrizi asketizmə qarşı çıxaraq insanları nəyə dəvət edirdi?",
+    "options": {
+      "a": "Tövbəyə",
+      "b": "Dünya ləzzətini dadmağa",
+      "c": "Tənhalığa",
+      "d": "İbadətə",
+      "e": "Səbirli olmağa"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 158,
+    "question_text": "Zərdabiyə görə dini əxlaq insanlara nəyi öyrədir?",
+    "options": {
+      "a": "Müstəqilliyi",
+      "b": "Mütiliyi və itaəti",
+      "c": "Cəsarəti",
+      "d": "Elmə marağı",
+      "e": "Ədaləti"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 159,
+    "question_text": "XX əsrdə Azərbaycan fəlsəfi fikrinə hansı cərəyan təsir etmişdi?",
+    "options": {
+      "a": "Sufilik",
+      "b": "Marksizm-leninizm",
+      "c": "Stoiklər",
+      "d": "Romantizm",
+      "e": "Realizm"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 160,
+    "question_text": "Əsasən Avropa və Şimali Amerikanın mədəni ənənələrini, həyat tərzini, incəsənətini, fəlsəfəsini və sosial strukturunu əhatə edən mədəniyyət necə adlanır?",
+    "options": {
+      "a": "Qərb mədəniyyəti",
+      "b": "Şərq mədəniyyəti",
+      "c": "Koreya mədəniyyəti",
+      "d": "İntibah mədəniyyəti",
+      "e": "Antik mədəniyyət"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 161,
+    "question_text": "Coğrafi baxımdan Qərb mədəniyyətinin formalaşıb, yayıldığı bölgələrdən biri səhv verilib?",
+    "options": {
+      "a": "Fransa, Almaniya",
+      "b": "Böyük Britaniya, İspaniya",
+      "c": "ABŞ, Kanada",
+      "d": "Avstraliya, Yeni Zelandiya",
+      "e": "Çin, Hindistan"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 162,
+    "question_text": "Qərb mədəniyyətinin antik dövrü necə adlanır?",
+    "options": {
+      "a": "Qotik memarlıq dövrü",
+      "b": "Yunan-Roma estetikası",
+      "c": "Renessans dövrü",
+      "d": "Maarifçilik və romantizm dövrü",
+      "e": "Modernizm dövrü"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 163,
+    "question_text": "Qərb mədəniyyətinin hansı dövründə estetik anlayış xristian dəyərləri ilə formalaşırdı?",
+    "options": {
+      "a": "Orta əsrlər dövrü",
+      "b": "Antik dövr",
+      "c": "Renessans dövrü",
+      "d": "Maarifçilik və romantizm dövrü",
+      "e": "Modernizm dövrü"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 164,
+    "question_text": "İnsanmərkəzli estetik dəyərlər Qərb mədəniyyətinin hansı dövrünə xasdır?",
+    "options": {
+      "a": "Antik dövr",
+      "b": "Orta əsrlər",
+      "c": "Renessans dövrü",
+      "d": "Maarifçilik və romantizm dövrü",
+      "e": "Modernizm dövrü"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 165,
+    "question_text": "Qotik memarlıq Qərb mədəniyyətinin hansı dövrünün əsas estetik ifadəsidir?",
+    "options": {
+      "a": "Antik dövr",
+      "b": "Orta əsrlər",
+      "c": "Renessans dövrü",
+      "d": "Maarifçilik və romantizm dövrü",
+      "e": "Modernizm dövrü"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 166,
+    "question_text": "Ağıl və məntiqə əsaslanan estetik yanaşma Qərb mədəniyyətinin tarixi inkişafında necə adlanır?",
+    "options": {
+      "a": "Antik dövr",
+      "b": "Orta əsrlər dövrü",
+      "c": "Maarifçilik və romantizm dövrü",
+      "d": "Renessans dövrü",
+      "e": "Modernizm dövrü"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 167,
+    "question_text": "1. Qaydaların sarsılması, sadəlik və funksionallıq; 2. İroniya, parodiya, qarışıq janrlar qərb mədəniyyətin tarixi inkişafında necə adlanır?",
+    "options": {
+      "a": "Antik dövr",
+      "b": "Orta əsrlər dövrü",
+      "c": "Maarifçilik və romantizm dövrü",
+      "d": "Modernizm və postmodernizm dövrü",
+      "e": "Renessans dövrü"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 168,
+    "question_text": "Sokrat və Platonla birlikdə Qərb fəlsəfəsinin ən böyük simalarından biri, Etikanın əsasını qoymuş alim kimdir?",
+    "options": {
+      "a": "Demosfen",
+      "b": "Homer",
+      "c": "Aristotel",
+      "d": "Heradot",
+      "e": "Z.Freyd"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 169,
+    "question_text": "Aristotelin hansı əsərinin əsas ideyası xoşbəxtlik, fəzilət, orta yol nəzəriyyəsi, təcrübə, vərdiş, tərbiyə, insan və cəmiyyət hissələrindən ibarətdir?",
+    "options": {
+      "a": "\"Nikomax etikası\"",
+      "b": "\"Metafizika\"",
+      "c": "\"Poetika\"",
+      "d": "\"Ruh haqqında\"",
+      "e": "\"Orqanon\""
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 170,
+    "question_text": "\"Nikomax etikası\" əsərinin müəllifi kimdir?",
+    "options": {
+      "a": "Aristotel",
+      "b": "Platon",
+      "c": "Sokrat",
+      "d": "Homer",
+      "e": "Demosfen"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 171,
+    "question_text": "20-ci əsrdə humanist insan dəyərinə inamla dolu yaradıcılığı ilə məşhur olan fransız yazıçısı kimdir?",
+    "options": {
+      "a": "A. Morua",
+      "b": "V.Hüqo",
+      "c": "U.Şekspir",
+      "d": "C.Coys",
+      "e": "F.Dostoyevski"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 172,
+    "question_text": "A.Morua hansı əsərində ağlasığmaz incə mətləblərdən söz açılır və müxtəlif mövzularla bağlı düşüncə və münasibətini böyük ustalıqla qələmə alaraq təqdim edir?",
+    "options": {
+      "a": "Yad qadına məktublar",
+      "b": "Bayron",
+      "c": "Üç Düma",
+      "d": "Lelia və ya Jorj Sandın həyatı",
+      "e": "Ariel və Şelli"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 173,
+    "question_text": "\"Tərbiyə qocalıq üçün ən yaxşı təminatdır\", \"Çətin olan iş daha yaxşıdır\", \"Zövqlə zarafat edən ağıllıdır\" və s. kimi müdrik kəlamlar antik dövr filosoflarından kimə məxsusdur?",
+    "options": {
+      "a": "Aristotel",
+      "b": "Demosfen",
+      "c": "Herodot",
+      "d": "Platon",
+      "e": "Homer"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 174,
+    "question_text": "\"Uğur onlardan istifadə etməyi bilənə gəlir\", \"Etdiyiniz hər şey sizə qayıdacaq\", \"Həqiqətən, şəhəri tanımaq istəyirinizsə, gəzmək məcburiyyətində olmalısınız\" kimi fikirlər 20-ci əsrdə yaşamış hansı fransız yazıçısına aiddir?",
+    "options": {
+      "a": "A.Morua",
+      "b": "U.Şekspir",
+      "c": "C.Coys",
+      "d": "F.Dostoyevski",
+      "e": "V.Hüqo"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 175,
+    "question_text": "Estetika nə zaman yaranmışdır?",
+    "options": {
+      "a": "2.5 min ildən çox əvvəl",
+      "b": "5-ci əsrdə",
+      "c": "19-cu əsrdə",
+      "d": "20-ci ərin əvvəllərində",
+      "e": "18-ci əsrin sonu 19-cu əsrin əvvəllərində"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 176,
+    "question_text": "Yunan dilindən \"aisthetikos\" - həssaslıq deməkdir, həssas qavrayışla əlaqəli elm hansıdır?",
+    "options": {
+      "a": "Estetika",
+      "b": "Pedaqogika",
+      "c": "Fəlsəfə",
+      "d": "Riyaziyyat",
+      "e": "Dilçilik"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 177,
+    "question_text": "Gerçəkliyin estetik mənimsənilməsinin təbiəti və qanunları haqqında elm necə adlanır?",
+    "options": {
+      "a": "Psixologiya",
+      "b": "Dilçilik",
+      "c": "Estetika",
+      "d": "Tarix",
+      "e": "Fəlsəfə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 178,
+    "question_text": "\"Estetika\" terminini ilk dəfə elmi istifadəyə kim vermişdir?",
+    "options": {
+      "a": "A.Baumqarten",
+      "b": "F.Engels",
+      "c": "T. Mor",
+      "d": "F.Rable",
+      "e": "N.Kopernik"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 179,
+    "question_text": "A. Baumqarten 18-ci əsrin ortalarında \"Estetika\" əsərində hansı alimin nəzəriyyəsinə əsaslanırdı?",
+    "options": {
+      "a": "G.Leybnits",
+      "b": "R.Dekart",
+      "c": "Q.Qaliley",
+      "d": "Komenski",
+      "e": "C. Bruno"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 180,
+    "question_text": "Estetika müstəqil bir elm olaraq neçənci əsrdə meydana gəldi?",
+    "options": {
+      "a": "10-cu əsrdə",
+      "b": "13-cü əsrdə",
+      "c": "15-ci əsrdə",
+      "d": "18-ci əsrdə",
+      "e": "20-ci əsrdə"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 181,
+    "question_text": "Estetikanın mənəvi-estetik təhlil obyekti nədir?",
+    "options": {
+      "a": "incəsənət",
+      "b": "kosmos",
+      "c": "insan",
+      "d": "fəlsəfə",
+      "e": "təbiət"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 182,
+    "question_text": "Estetikanın əlaqəsi olduğu elmlərdən biri səhv verilib?",
+    "options": {
+      "a": "fəlsəfə",
+      "b": "mədəniyyətşünaslıq",
+      "c": "kulturologiya",
+      "d": "etika",
+      "e": "dilçilik"
+    },
+    "correct_answer": "e"
+  },
+  {
+    "question_number": 183,
+    "question_text": "Cəmiyyətin intellektual, estetik, etik, hüquq, iqtisadi və institusional inkişafını təmin edən yaradıcı proses necə adlanır?",
+    "options": {
+      "a": "mədəniyyət",
+      "b": "iqtisadiyyat",
+      "c": "fəlsəfə",
+      "d": "incəsənət",
+      "e": "dilçilik"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 184,
+    "question_text": "Estetik düşüncənin məhsulu necə adlanır?",
+    "options": {
+      "a": "estetik mədəniyyət",
+      "b": "həyat tərzi",
+      "c": "estetik dizayn",
+      "d": "fəlsəfə",
+      "e": "Kulturologiya"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 185,
+    "question_text": "Əxlaqi hisslər nəyi xarakterizə edir?",
+    "options": {
+      "a": "Bioloji instinktləri",
+      "b": "Şəxsi maraqları",
+      "c": "Subyektiv əxlaqi mövqeyi",
+      "d": "Fizioloji prosesləri",
+      "e": "Sosial statusu"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 186,
+    "question_text": "Altruizm hansı davranışa əsaslanır?",
+    "options": {
+      "a": "Öz eqoizmini üstün tutmaq",
+      "b": "Başqalarının maraqlarına xidmət etmək",
+      "c": "Maddi qazanc əldə etmək",
+      "d": "Öz mənfəətini qorumaq",
+      "e": "Sosial qaydaları pozmaq"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 187,
+    "question_text": "Apatiya prinsipi nəyi ifadə edir?",
+    "options": {
+      "a": "Güclü həyəcan",
+      "b": "Daxili sabitlik və sakitlik",
+      "c": "Aqressiya",
+      "d": "Sosial konflikt",
+      "e": "Qısqanclıq"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 188,
+    "question_text": "Ataraksiya nədir?",
+    "options": {
+      "a": "Tam rahatlıq, daxili sakitlik",
+      "b": "Mənfi hisslərin güclənməsi",
+      "c": "İradəsizlik",
+      "d": "Sosial təcrid",
+      "e": "Hisslərin itməməsi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 189,
+    "question_text": "Əxlaqi praktikanın mahiyyəti nədir?",
+    "options": {
+      "a": "İqtisadi fəaliyyətin nəticəsi",
+      "b": "Əxlaqi hisslərin davranışda təzahürü",
+      "c": "Texniki biliklərin tətbiqi",
+      "d": "Bioloji instinktlərin ödənilməsi",
+      "e": "Dövlət qanunları ilə idarə olunması"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 190,
+    "question_text": "Əxlaqi hisslərin ən ali forması hansıdır?",
+    "options": {
+      "a": "Qorxu",
+      "b": "Sevgi",
+      "c": "Qısqanclıq",
+      "d": "Nifrət",
+      "e": "Utanc"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 191,
+    "question_text": "Günahkarlıq hissi nəyə əsaslanır?",
+    "options": {
+      "a": "Ənənələrə sadiqlik",
+      "b": "Günahın etirafı və tövbə",
+      "c": "Sosial statusun dəyişməsi",
+      "d": "Maddi itki",
+      "e": "Aqressiya"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 192,
+    "question_text": "Nifrət hissi hansı münasibətlərə uyğundur?",
+    "options": {
+      "a": "Dostluq münasibətləri",
+      "b": "Qarşılıqlı düşmənçilik münasibətləri",
+      "c": "İctimai əməkdaşlıq",
+      "d": "Sevgi və hörmət",
+      "e": "Maddi paylaşım"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 193,
+    "question_text": "Hörmət hissi insanlarda nəyə səbəb olur?",
+    "options": {
+      "a": "Sosial tənhalığa",
+      "b": "Fərdi maraqların güclənməsinə",
+      "c": "Bir-birinin dəyərini qəbul etməyə",
+      "d": "Aqressiyaya",
+      "e": "İtaətsizliyə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 194,
+    "question_text": "Əxlaqi sanksiyanın mahiyyəti nədir?",
+    "options": {
+      "a": "Hüquqi cəza növüdür",
+      "b": "İctimai təsir vasitəsidir",
+      "c": "Fərdi mükafatdır",
+      "d": "Maddi dəstəkdir",
+      "e": "Dövlət qanunu"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 195,
+    "question_text": "Sevgi hissi nəyi ifadə edir?",
+    "options": {
+      "a": "İnsanlar arasında ümumilik və yaxınlıq",
+      "b": "İctimai münaqişə",
+      "c": "Sosial ayrı-seçkilik",
+      "d": "Maddi maraq",
+      "e": "Fizioloji ehtiyac"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 196,
+    "question_text": "Fəxr hissi nədir?",
+    "options": {
+      "a": "Maddi rifahın nəticəsi",
+      "b": "Özünə hörməti ifadə edən sosial hiss",
+      "c": "İctimai qısqanclıq",
+      "d": "Dini etiqad",
+      "e": "Fərdi eqoizm"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 197,
+    "question_text": "Ləyaqət hissi insan davranışını necə təsir edir?",
+    "options": {
+      "a": "Sərbəstləşdirir",
+      "b": "Nizamlayır və idarə edir",
+      "c": "Zəiflədir",
+      "d": "Ziddiyyət yaradır",
+      "e": "Aqressiya artırır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 198,
+    "question_text": "İntizam anlayışı nə ilə bağlıdır?",
+    "options": {
+      "a": "Dövlət hakimiyyəti ilə",
+      "b": "Əxlaqi normalara və qaydalara əməl etməklə",
+      "c": "Maddi maraqla",
+      "d": "Fizioloji ehtiyaclarla",
+      "e": "Texniki intizamla"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 199,
+    "question_text": "Əxlaqi davranış nəyi əhatə edir?",
+    "options": {
+      "a": "İnsanın yalnız sözlərini",
+      "b": "Bütün hərəkət və əməllərini",
+      "c": "Yalnız hüquqi fəaliyyətini",
+      "d": "İqtisadi əməliyyatlarını",
+      "e": "Fizioloji hərəkətlərini"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 200,
+    "question_text": "Əxlaqi hisslər hansı əsasda formalaşır?",
+    "options": {
+      "a": "İnsanların instinktiv davranışlarında",
+      "b": "Sosial münasibətlərdə və mənəvi dəyərlərdə",
+      "c": "Fərdi eqoizmdə",
+      "d": "Maddi üstünlüklərdə",
+      "e": "Təsadüfi hadisələrdə"
+    },
+    "correct_answer": "b"
+  }
+];// Oyun dəyişənlərilet currentQuestionIndex = 0;
+let userAnswers = [];
+let quizStarted = false;
+let userName = '';
+let startQuestionNumber = 1; // Yeni dəyişən: başlama sual nömrəsi
+let timerInterval;
+const totalTime = 40;
+let timeLeft = totalTime;
+let isTimerPaused = false;
+let autoNextTimeout;
+
+// DOM elementləri
+const startContainer = document.getElementById('start-container');
+const quizHeader = document.getElementById('quiz-header');
+const quizContainer = document.getElementById('quiz-container');
+const resultContainer = document.getElementById('result-container');
+const questionElement = document.getElementById('question');
+const optionsContainer = document.getElementById('options-container');
+const progressElement = document.getElementById('progress');
+const questionCounterElement = document.getElementById('question-counter');
+const timerDisplayElement = document.getElementById('timer-display');
+const timerBarElement = document.getElementById('timer-bar');
+const nextBtn = document.getElementById('next-btn');
+const timerToggleBtn = document.getElementById('timer-toggle-btn');
+const autoNextMessage = document.getElementById('auto-next-message');
+const userGreeting = document.getElementById('user-greeting');
+const progressCircles = document.getElementById('progress-circles');
+const statsDetails = document.getElementById('stats-details');
+
+// ====== ƏSAS DƏYİŞİKLİKLƏR ======
+// 1. Avtomatik giriş sistemi
+window.onload = function() {
+    // LocalStorage-dən istifadəçi məlumatlarını yoxla
+    const savedUsername = localStorage.getItem('quizUsername');
+    const savedIsLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    
+    if (savedIsLoggedIn && savedUsername) {
+        // Əvvəlki giriş məlumatları var
+        userName = savedUsername;
+        userGreeting.innerHTML = `<strong>${userName}</strong> olaraq giriş etdiniz!`;
+    } else {
+        // Yeni giriş - təsadüfi ad
+        const guestNames = ['Qonaq', 'İstifadəçi', 'Tələbə', 'Tədqiqatçı', 'Biliksevər'];
+        userName = guestNames[Math.floor(Math.random() * guestNames.length)];
+        localStorage.setItem('quizUsername', userName);
+        localStorage.setItem('isLoggedIn', 'true');
+        userGreeting.innerHTML = `<strong>${userName}</strong> olaraq giriş etdiniz!`;
+    }
+    
+    // Başlama sual nömrəsi inputunu yarat
+    createStartQuestionInput();
+    
+    // Particles yarat
+    createParticles();
+    
+    // Progress circles yarat
+    createProgressCircles();
+    
+    // Event listener-ları əlavə et
+    setupEventListeners();
+};
+
+// ====== BAŞLAMA SUAL NÖMRƏSİ INPUTU ======
+function createStartQuestionInput() {
+    const startBtn = document.getElementById('start-btn');
+    const startBtnContainer = startBtn.parentElement;
+    
+    // Input container yarat
+    const inputContainer = document.createElement('div');
+    inputContainer.className = 'start-question-input';
+    inputContainer.style.cssText = `
+        margin: 15px 0;
+        text-align: center;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        border: 1px solid rgba(67, 97, 238, 0.3);
+    `;
+    
+    // Label yarat
+    const label = document.createElement('label');
+    label.textContent = 'Başlama sual nömrəsi: ';
+    label.style.cssText = `
+        color: var(--text-white);
+        font-size: 0.9rem;
+        margin-right: 10px;
+        display: inline-block;
+    `;
+    
+    // Input yarat
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.id = 'start-question-input';
+    input.min = 1;
+    input.max = allQuestions.length;
+    input.value = 1;
+    input.style.cssText = `
+        width: 60px;
+        padding: 5px 10px;
+        border: 2px solid var(--primary-blue);
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--primary-blue);
+        font-weight: bold;
+        text-align: center;
+        font-size: 1rem;
+    `;
+    
+    // Info mesajı
+    const infoText = document.createElement('div');
+    infoText.textContent = `(1 - ${allQuestions.length} arası)`;
+    infoText.style.cssText = `
+        color: var(--accent-pink);
+        font-size: 0.8rem;
+        margin-top: 5px;
+        opacity: 0.8;
+    `;
+    
+    inputContainer.appendChild(label);
+    inputContainer.appendChild(input);
+    inputContainer.appendChild(infoText);
+    
+    // Start button-dan əvvəl əlavə et
+    startBtnContainer.insertBefore(inputContainer, startBtn);
+    
+    // Input event listener
+    input.addEventListener('change', function() {
+        let value = parseInt(this.value);
+        
+        if (value < 1) {
+            value = 1;
+            this.value = 1;
+        } else if (value > allQuestions.length) {
+            value = allQuestions.length;
+            this.value = allQuestions.length;
+        }
+        
+        startQuestionNumber = value;
+    });
+}
+
+function setupEventListeners() {
+    // Start button
+    document.getElementById('start-btn').addEventListener('click', () => {
+        console.log('Start button clicked!');
+        
+        // Başlama sual nömrəsini götür
+        const input = document.getElementById('start-question-input');
+        let questionNum = parseInt(input.value);
+        
+        // Validasiya
+        if (questionNum < 1) questionNum = 1;
+        if (questionNum > allQuestions.length) questionNum = allQuestions.length;
+        
+        // Sualın index-ni tap
+        const questionIndex = findQuestionIndexByNumber(questionNum);
+        
+        if (questionIndex !== -1) {
+            currentQuestionIndex = questionIndex;
+            startQuestionNumber = questionNum;
+        } else {
+            currentQuestionIndex = 0;
+            startQuestionNumber = 1;
+        }
+        
+        startContainer.style.display = 'none';
+        quizHeader.style.display = 'grid';
+        quizContainer.style.display = 'block';
+        document.getElementById('username-display').textContent = userName;
+        loadQuestion(currentQuestionIndex);
+    });
+
+    // Next button
+    document.getElementById('next-btn').addEventListener('click', nextQuestion);
+    
+    // Timer toggle button
+    document.getElementById('timer-toggle-btn').addEventListener('click', toggleTimer);
+    
+    // Restart button
+    document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+}
+
+// ====== SUAL NÖMRƏSİNƏ GÖRƏ INDEX TAPMAQ ======
+function findQuestionIndexByNumber(questionNumber) {
+    for (let i = 0; i < allQuestions.length; i++) {
+        if (allQuestions[i].question_number === questionNumber) {
+            return i;
+        }
+    }
+    return -1; // Tapılmadı
+}
+
+// ====== PARTİCLE SİSTEMİ ======
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.animationDelay = `${Math.random() * 20}s`;
+        particle.style.animationDuration = `${15 + Math.random() * 10}s`;
+        particle.style.opacity = Math.random() * 0.5 + 0.3;
+        particle.style.width = particle.style.height = `${Math.random() * 6 + 2}px`;
+        particlesContainer.appendChild(particle);
+    }
+}
+
+// ====== PROGRESS CIRCLES ======
+function createProgressCircles() {
+    const totalQuestions = allQuestions.length;
+    progressCircles.innerHTML = '';
+    for (let i = 0; i < totalQuestions; i++) {
+        const circle = document.createElement('div');
+        circle.className = 'progress-circle';
+        circle.id = `circle-${i}`;
+        progressCircles.appendChild(circle);
+    }
+}
+
+function updateProgressCircles() {
+    const circles = document.querySelectorAll('.progress-circle');
+    circles.forEach((circle, index) => {
+        circle.classList.remove('active');
+        if (index === currentQuestionIndex) {
+            circle.classList.add('active');
+        }
+        
+        // Əvvəlki cavabları rənglə
+        if (userAnswers[index]) {
+            if (userAnswers[index].correct) {
+                circle.classList.add('correct');
+                circle.classList.remove('incorrect');
+            } else {
+                circle.classList.add('incorrect');
+                circle.classList.remove('correct');
+            }
+        }
+    });
+}
+
+// ====== TIMER FUNCTIONS ======
+function resetTimer() {
+    stopTimer();
+    timeLeft = totalTime;
+    timerDisplayElement.textContent = `${timeLeft}s`;
+    timerBarElement.style.width = '100%';
+    startTimer();
+}
+
+function startTimer() {
+    if (timerInterval) return;
+    isTimerPaused = false;
+    timerToggleBtn.innerHTML = '<i class="fas fa-pause"></i>';
+
+    timerInterval = setInterval(() => {
+        if (!isTimerPaused) {
+            timeLeft--;
+            timerDisplayElement.textContent = `${timeLeft}s`;
+            timerBarElement.style.width = `${(timeLeft / totalTime) * 100}%`;
+
+            if (timeLeft <= 0) {
+                handleAnswer(null, allQuestions[currentQuestionIndex].correct_answer, null);
+            }
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function toggleTimer() {
+    if (isTimerPaused) {
+        isTimerPaused = false;
+        timerToggleBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        startTimer();
+    } else {
+        isTimerPaused = true;
+        timerToggleBtn.innerHTML = '<i class="fas fa-play"></i>';
+        stopTimer();
+    }
+}
+
+// ====== QUIZ FUNCTIONS ======
+function loadQuestion(questionIndex) {
+    console.log('Loading question:', questionIndex);
+    
+    clearTimeout(autoNextTimeout);
+    autoNextMessage.style.display = 'none';
+    
+    if (questionIndex >= allQuestions.length) {
+        showResult();
+        return;
+    }
+
+    const currentQuestion = allQuestions[questionIndex];
+    
+    // Sual nömrəsinin real dəyərini göstər
+    questionElement.innerHTML = `<span style="color: var(--accent-pink);">${currentQuestion.question_number}.</span> ${currentQuestion.question_text}`;
+    
+    // Progress-də cari və ümumi sual sayını göstər
+    progressElement.textContent = `Sual ${currentQuestion.question_number} / ${allQuestions.length}`;
+    questionCounterElement.textContent = `${questionIndex + 1} / ${allQuestions.length}`;
+
+    optionsContainer.innerHTML = '';
+    nextBtn.style.display = 'none';
+
+    const optionLetters = ['a', 'b', 'c', 'd'];
+    optionLetters.forEach((letter) => {
+        const optionText = currentQuestion.options[letter];
+        if (optionText) {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.dataset.answer = letter;
+            button.innerHTML = `<span class="option-letter">${letter.toUpperCase()}</span> ${optionText}`;
+            
+            button.addEventListener('click', () => handleAnswer(letter, currentQuestion.correct_answer, button));
+            
+            optionsContainer.appendChild(button);
+        }
+    });
+
+    resetTimer();
+    updateProgressCircles();
+}
+
+function handleAnswer(selectedAnswer, correctAnswer, selectedButton) {
+    stopTimer();
+    
+    Array.from(optionsContainer.children).forEach(btn => {
+        btn.disabled = true;
+    });
+    
+    let isCorrect = selectedAnswer === correctAnswer;
+
+    userAnswers.push({
+        question: allQuestions[currentQuestionIndex].question_number,
+        correct: isCorrect,
+        userAnswer: selectedAnswer
+    });
+
+    // Cavabları rənglə
+    Array.from(optionsContainer.children).forEach(btn => {
+        const letter = btn.dataset.answer;
+        if (letter === correctAnswer) {
+            btn.classList.add('correct');
+        } else if (letter === selectedAnswer && letter !== correctAnswer) {
+            btn.classList.add('incorrect');
+        }
+    });
+
+    // Avtomatik növbəti suala keçid
+    autoNextMessage.textContent = isCorrect ? "✅ Düzgün cavab! Növbəti suala keçir..." : "❌ Yanlış cavab! Növbəti suala keçir...";
+    autoNextMessage.style.display = 'block';
+    autoNextMessage.style.color = isCorrect ? 'var(--accent-green)' : 'var(--accent-pink)';
+    
+    autoNextTimeout = setTimeout(() => {
+        nextQuestion();
+    }, 1500);
+    
+    // Progress circles yenilə
+    updateProgressCircles();
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < allQuestions.length) {
+        loadQuestion(currentQuestionIndex);
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    stopTimer();
+    clearTimeout(autoNextTimeout);
+    quizHeader.style.display = 'none';
+    quizContainer.style.display = 'none';
+    resultContainer.style.display = 'block';
+
+    const correctCount = userAnswers.filter(a => a.correct).length;
+    const totalQuestions = allQuestions.length;
+    const percentage = ((correctCount / totalQuestions) * 100).toFixed(1);
+    
+    // Başlama sual nömrəsi ilə bağlı info
+    const startInfo = startQuestionNumber > 1 ? 
+        ` (${startQuestionNumber}-ci sualdan başladı)` : '';
+    
+    // Skor
+    document.getElementById('score').innerHTML = `
+        <div style="font-size: 1.8rem; color: var(--secondary-blue); margin-bottom: 10px;">
+            ${userName}
+        </div>
+        <div style="font-size: 1.3rem; color: var(--accent-pink); margin-bottom: 15px;">
+            ${totalQuestions} sualdan ${correctCount} düzgün${startInfo}
+        </div>
+        <div style="font-size: 3rem; color: var(--primary-blue); font-weight: 800;">
+            ${percentage}%
+        </div>
+    `;
+    
+    // Statistika
+    let statsHTML = `
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-check-circle" style="color: var(--accent-green); margin-right: 10px;"></i>
+            <strong>Düzgün cavablar:</strong> ${correctCount}
+        </div>
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-times-circle" style="color: var(--accent-pink); margin-right: 10px;"></i>
+            <strong>Yanlış cavablar:</strong> ${totalQuestions - correctCount}
+        </div>
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-percentage" style="color: var(--primary-blue); margin-right: 10px;"></i>
+            <strong>Uğur faizi:</strong> ${percentage}%
+        </div>
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-play-circle" style="color: var(--secondary-blue); margin-right: 10px;"></i>
+            <strong>Başlama nömrəsi:</strong> ${startQuestionNumber}
+        </div>
+    `;
+    
+    if (percentage >= 80) {
+        statsHTML += `
+            <div style="margin-top: 20px; padding: 15px; background: rgba(6, 214, 160, 0.1); border-radius: 10px; border-left: 4px solid var(--accent-green);">
+                <i class="fas fa-trophy" style="color: var(--accent-yellow); margin-right: 10px;"></i>
+                <strong>ƏLA NƏTİCƏ!</strong> Təbriklər!
+            </div>
+        `;
+    } else if (percentage >= 60) {
+        statsHTML += `
+            <div style="margin-top: 20px; padding: 15px; background: rgba(67, 97, 238, 0.1); border-radius: 10px; border-left: 4px solid var(--primary-blue);">
+                <i class="fas fa-star" style="color: var(--accent-yellow); margin-right: 10px;"></i>
+                <strong>YAXŞI NƏTİCƏ!</strong> Davam edin!
+            </div>
+        `;
+    }
+    
+    statsDetails.innerHTML = statsHTML;
+}
+
+function restartQuiz() {
+    // Başlama input-unun dəyərini saxla
+    const input = document.getElementById('start-question-input');
+    let questionNum = parseInt(input.value);
+    
+    // Validasiya
+    if (questionNum < 1) questionNum = 1;
+    if (questionNum > allQuestions.length) questionNum = allQuestions.length;
+    
+    // Yeni başlama index-i tap
+    const questionIndex = findQuestionIndexByNumber(questionNum);
+    
+    if (questionIndex !== -1) {
+        currentQuestionIndex = questionIndex;
+        startQuestionNumber = questionNum;
+    } else {
+        currentQuestionIndex = 0;
+        startQuestionNumber = 1;
+    }
+    
+    userAnswers = [];
+    
+    startContainer.style.display = 'none';
+    quizHeader.style.display = 'grid';
+    quizContainer.style.display = 'block';
+    resultContainer.style.display = 'none';
+    
+    document.getElementById('username-display').textContent = userName;
+    loadQuestion(currentQuestionIndex);
+    createProgressCircles();
+}
+
+// ====== KEYBOARD CONTROLS ======
+document.addEventListener('keydown', (e) => {
+    if (!quizContainer.style.display || quizContainer.style.display === 'none') return;
+    
+    // 1-4 rəqəmləri ilə cavab seçmək
+    if (e.key >= '1' && e.key <= '4') {
+        const index = parseInt(e.key) - 1;
+        const buttons = document.querySelectorAll('.option-btn');
+        if (buttons[index] && !buttons[index].disabled) {
+            const answer = buttons[index].dataset.answer;
+            const correctAnswer = allQuestions[currentQuestionIndex].correct_answer;
+            buttons[index].click();
+        }
+    }
+    
+    // Space - taymeri dayandır/davam et
+    if (e.key === ' ') {
+        e.preventDefault();
+        toggleTimer();
+    }
+    
+    // Enter - növbəti suala keç
+    if (e.key === 'Enter' && nextBtn.style.display !== 'none') {
+        nextBtn.click();
+    }
+    
+    // N - növbəti suala keç
+    if (e.key === 'n' || e.key === 'N') {
+        if (nextBtn.style.display !== 'none') {
+            nextBtn.click();
+        }
+    }
+});
+    </script>
+</body>
+</html>

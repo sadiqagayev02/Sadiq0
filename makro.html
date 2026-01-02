@@ -1,0 +1,3770 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Quiz Game</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+        /* Daha parlaq rənglər və Glass Effect Dizayn - MOBİL UYUMLU */
+        :root {
+            --primary-blue: #4361ee;
+            --secondary-blue: #3a0ca3;
+            --accent-pink: #f72585;
+            --accent-yellow: #ffd166;
+            --accent-green: #06d6a0;
+            --accent-purple: #7209b7;
+            --light-bg: #f8f9ff;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --shadow-color: rgba(67, 97, 238, 0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 25%, #7209b7 50%, #f72585 75%, #ffd166 100%);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Floating Circles Background - DAHA KİÇİK */
+        .floating-circles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(30px);
+            opacity: 0.25;
+            animation: float 30s infinite linear;
+        }
+        
+        .circle:nth-child(1) {
+            width: 150px;
+            height: 150px;
+            background: var(--accent-pink);
+            top: 10%;
+            left: 5%;
+            animation-duration: 35s;
+        }
+        
+        .circle:nth-child(2) {
+            width: 180px;
+            height: 180px;
+            background: var(--primary-blue);
+            top: 60%;
+            right: 5%;
+            animation-duration: 40s;
+            animation-direction: reverse;
+        }
+        
+        .circle:nth-child(3) {
+            width: 120px;
+            height: 120px;
+            background: var(--accent-yellow);
+            bottom: 10%;
+            left: 15%;
+            animation-duration: 30s;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(30px, 20px) rotate(90deg); }
+            50% { transform: translate(0, 40px) rotate(180deg); }
+            75% { transform: translate(-30px, 20px) rotate(270deg); }
+        }
+
+        /* Glass Container - DAHA KİÇİK */
+        .glass-container {
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            box-shadow: 
+                0 10px 30px var(--shadow-color),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 450px;
+            margin: 5px auto;
+            padding: 15px;
+        }
+
+        .glass-card {
+            backdrop-filter: blur(12px) saturate(180%);
+            -webkit-backdrop-filter: blur(12px) saturate(180%);
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 14px;
+            box-shadow: 
+                0 8px 20px rgba(0, 0, 0, 0.06),
+                inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            padding: 18px;
+            margin-bottom: 12px;
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            position: relative;
+            z-index: 2;
+            padding: 8px;
+        }
+
+        /* HEADER - YAN-YANA FLEX DÜZENİ (ƏSAS DƏYİŞİKLİK) */
+        .quiz-header {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 8px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            width: 100%;
+            backdrop-filter: blur(8px) saturate(180%);
+            -webkit-backdrop-filter: blur(8px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .header-item {
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.7);
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(67, 97, 238, 0.1);
+        }
+
+        .header-label {
+            font-size: 0.65rem;
+            color: var(--primary-blue);
+            margin-bottom: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .header-value {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: var(--secondary-blue);
+            font-family: 'Poppins', sans-serif;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+            width: 100%;
+            line-height: 1.2;
+        }
+
+        #username-display {
+            color: var(--accent-pink);
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        #question-counter {
+            color: var(--primary-blue);
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        #timer-display {
+            color: var(--accent-pink);
+            font-family: 'Poppins', monospace;
+            font-size: 0.95rem;
+            font-weight: 800;
+        }
+
+        /* Start Container - DAHA KİÇİK */
+        .start-container {
+            text-align: center;
+            padding: 25px 18px;
+        }
+
+        .start-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-pink), var(--accent-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+            line-height: 1.2;
+        }
+
+        .start-subtitle {
+            font-size: 0.9rem;
+            color: var(--secondary-blue);
+            margin-bottom: 20px;
+            opacity: 0.9;
+            line-height: 1.3;
+        }
+
+        .user-info {
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--secondary-blue);
+            padding: 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.8);
+            line-height: 1.4;
+        }
+
+        /* Question Container */
+        .question-container {
+            margin-bottom: 15px;
+            padding: 18px;
+        }
+
+        .question {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            line-height: 1.4;
+            font-weight: 600;
+            color: var(--secondary-blue);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 16px;
+            border-radius: 10px;
+            border-left: 3px solid var(--primary-blue);
+        }
+
+        /* Options - DAHA KİÇİK */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid rgba(67, 97, 238, 0.2);
+            border-radius: 10px;
+            padding: 14px 16px;
+            color: var(--secondary-blue);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            font-weight: 500;
+            line-height: 1.3;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(67, 97, 238, 0.1);
+            transform: translateX(3px);
+            border-color: var(--primary-blue);
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            border-radius: 8px;
+            margin-right: 12px;
+            font-weight: bold;
+            color: white;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            min-width: 28px;
+        }
+
+        /* Answer States */
+        .option-btn.correct {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.12), rgba(6, 214, 160, 0.2));
+            border-color: var(--accent-green);
+            color: #0a8754;
+            animation: pulse-green 0.5s ease-in-out;
+        }
+
+        .option-btn.incorrect {
+            background: linear-gradient(135deg, rgba(247, 37, 133, 0.12), rgba(247, 37, 133, 0.2));
+            border-color: var(--accent-pink);
+            color: #b5174e;
+            animation: pulse-red 0.5s ease-in-out;
+        }
+
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.3); }
+            70% { box-shadow: 0 0 0 8px rgba(6, 214, 160, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(6, 214, 160, 0); }
+        }
+
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(247, 37, 133, 0.3); }
+            70% { box-shadow: 0 0 0 8px rgba(247, 37, 133, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(247, 37, 133, 0); }
+        }
+
+        /* Timer - DAHA KİÇİK */
+        .timer-container {
+            height: 6px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 3px;
+            margin: 15px 0 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-pink), var(--accent-yellow));
+            width: 100%;
+            transition: width 1s linear;
+            border-radius: 3px;
+        }
+
+        /* Buttons - DAHA KİÇİK */
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            width: 100%;
+            max-width: 280px;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-purple));
+            color: white;
+            font-size: 0.95rem;
+            padding: 14px 25px;
+            margin-top: 12px;
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.25);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.35);
+        }
+
+        .btn-start:active {
+            transform: translateY(0);
+        }
+
+        /* Controls - YENİ FLEX DÜZENİ */
+        .controls-bottom {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid rgba(67, 97, 238, 0.3);
+            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--primary-blue);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: scale(1.05);
+            border-color: var(--primary-blue);
+        }
+
+        #next-btn {
+            flex: 1;
+            max-width: none;
+            width: auto;
+            margin: 0;
+            padding: 12px 20px;
+            font-size: 0.9rem;
+        }
+
+        /* Result Container - DAHA KİÇİK */
+        .result-container {
+            text-align: center;
+            display: none;
+            padding: 25px 18px;
+        }
+
+        .result-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .score {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--primary-blue);
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 18px;
+            border-radius: 14px;
+            display: inline-block;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .progress {
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            color: var(--secondary-blue);
+            font-weight: 600;
+        }
+
+        /* Auto Next Message */
+        .auto-next-message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--primary-blue);
+            font-weight: 600;
+            opacity: 0;
+            animation: fadeInOut 1.2s ease-in-out;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 8px;
+            display: inline-block;
+            width: 100%;
+            max-width: 280px;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.5; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.01); }
+        }
+
+        /* Progress Circles - DAHA KİÇİK */
+        .progress-circles {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            padding: 0 8px;
+        }
+
+        .progress-circle {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .progress-circle.active {
+            background: var(--primary-blue);
+            transform: scale(1.3);
+        }
+
+        .progress-circle.correct {
+            background: var(--accent-green);
+        }
+
+        .progress-circle.incorrect {
+            background: var(--accent-pink);
+        }
+
+        /* Particles - AZALDIRILMIŞ */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: floatParticle 25s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* ========== MEDIA QUERIES ========== */
+        /* MOBİL ÜÇÜN TƏNZİMLƏMƏ */
+        @media (max-width: 480px) {
+            body {
+                padding: 8px;
+                align-items: flex-start;
+                min-height: 100vh;
+                overflow-y: auto;
+            }
+
+            .container {
+                padding: 5px;
+            }
+
+            .glass-container {
+                border-radius: 16px;
+                padding: 12px;
+                margin: 3px auto;
+            }
+
+            /* HEADER MOBİL ÜÇÜN */
+            .quiz-header {
+                padding: 10px 12px;
+                gap: 6px;
+                margin-bottom: 12px;
+            }
+            
+            .header-item {
+                padding: 6px 8px;
+            }
+            
+            .header-label {
+                font-size: 0.6rem;
+                margin-bottom: 3px;
+            }
+            
+            .header-value {
+                font-size: 0.85rem;
+            }
+            
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 0.85rem;
+            }
+
+            .start-title {
+                font-size: 1.4rem;
+                margin-bottom: 10px;
+            }
+
+            .start-subtitle {
+                font-size: 0.85rem;
+                margin-bottom: 15px;
+            }
+
+            .question {
+                font-size: 0.95rem;
+                padding: 14px;
+                margin-bottom: 15px;
+                line-height: 1.3;
+            }
+
+            .option-btn {
+                padding: 12px 14px;
+                font-size: 0.85rem;
+                line-height: 1.2;
+            }
+
+            .option-letter {
+                width: 26px;
+                height: 26px;
+                font-size: 0.8rem;
+                margin-right: 10px;
+                min-width: 26px;
+            }
+
+            .btn {
+                padding: 11px 18px;
+                font-size: 0.85rem;
+                max-width: 260px;
+            }
+
+            .btn-start {
+                padding: 12px 22px;
+                font-size: 0.9rem;
+            }
+
+            .result-title {
+                font-size: 1.4rem;
+                margin-bottom: 15px;
+            }
+
+            .score {
+                font-size: 1.3rem;
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+
+            .controls-bottom {
+                margin-top: 15px;
+                padding-top: 12px;
+                gap: 12px;
+            }
+
+            .icon-btn {
+                width: 38px;
+                height: 38px;
+                font-size: 1.1rem;
+            }
+
+            #next-btn {
+                padding: 11px 18px;
+                font-size: 0.85rem;
+            }
+
+            .timer-container {
+                margin: 12px 0 15px;
+            }
+
+            .progress-circles {
+                gap: 4px;
+                margin-top: 10px;
+            }
+
+            .progress-circle {
+                width: 7px;
+                height: 7px;
+            }
+        }
+
+        /* Çox kiçik ekranlar üçün */
+        @media (max-width: 360px) {
+            .quiz-header {
+                gap: 4px;
+                padding: 8px 10px;
+            }
+            
+            .header-label {
+                font-size: 0.55rem;
+                margin-bottom: 2px;
+                letter-spacing: 0.3px;
+            }
+            
+            .header-value {
+                font-size: 0.8rem;
+            }
+            
+            .header-item {
+                padding: 5px 7px;
+            }
+            
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 0.8rem;
+            }
+
+            .start-title {
+                font-size: 1.3rem;
+            }
+
+            .question {
+                font-size: 0.9rem;
+                padding: 12px;
+            }
+
+            .option-btn {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+
+            .option-letter {
+                width: 24px;
+                height: 24px;
+                font-size: 0.75rem;
+                margin-right: 8px;
+                min-width: 24px;
+            }
+        }
+
+        /* Tablet üçün */
+        @media (min-width: 481px) and (max-width: 768px) {
+            .glass-container {
+                max-width: 420px;
+                padding: 18px;
+            }
+
+            .quiz-header {
+                padding: 15px;
+                gap: 12px;
+            }
+
+            .header-label {
+                font-size: 0.7rem;
+            }
+
+            .header-value {
+                font-size: 1rem;
+            }
+
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 1rem;
+            }
+
+            .start-title {
+                font-size: 1.8rem;
+            }
+
+            .question {
+                font-size: 1.1rem;
+            }
+
+            .option-btn {
+                font-size: 0.95rem;
+                padding: 15px 18px;
+            }
+        }
+
+        /* Desktop üçün */
+        @media (min-width: 769px) {
+            body {
+                align-items: center;
+                padding: 20px;
+            }
+
+            .glass-container {
+                max-width: 500px;
+                padding: 20px;
+            }
+
+            .quiz-header {
+                gap: 15px;
+            }
+
+            .controls-bottom {
+                gap: 20px;
+            }
+        }
+
+        /* Landscape rejimi üçün */
+        @media (max-width: 768px) and (orientation: landscape) {
+            body {
+                padding: 5px;
+                align-items: flex-start;
+            }
+
+            .glass-container {
+                max-width: 98%;
+                margin: 3px auto;
+                padding: 10px;
+            }
+
+            .quiz-header {
+                padding: 10px;
+                gap: 8px;
+                margin-bottom: 10px;
+            }
+
+            .header-label {
+                font-size: 0.5rem;
+            }
+
+            .header-value {
+                font-size: 0.75rem;
+            }
+
+            #username-display,
+            #question-counter,
+            #timer-display {
+                font-size: 0.75rem;
+            }
+
+            .start-container {
+                padding: 15px 10px;
+            }
+
+            .question-container {
+                padding: 12px;
+            }
+
+            .options-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .option-btn {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+                min-height: 60px;
+            }
+
+            .option-letter {
+                width: 22px;
+                height: 22px;
+                font-size: 0.75rem;
+                margin-right: 8px;
+            }
+
+            .controls-bottom {
+                margin-top: 12px;
+                padding-top: 10px;
+                gap: 10px;
+            }
+
+            .question {
+                font-size: 0.9rem;
+                padding: 12px;
+                margin-bottom: 12px;
+            }
+        }
+
+        /* Yüksək ekranlar üçün */
+        @media (min-height: 800px) and (max-width: 480px) {
+            .glass-container {
+                margin-top: 20px;
+            }
+        }
+
+        /* Aşağı scroll problemi üçün */
+        .quiz-container {
+            min-height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .question-container {
+            flex: 1;
+        }
+
+        /* Header-in yan-yana olmasını təmin etmək üçün əlavə CSS */
+        .quiz-header {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+        }
+
+        .header-item {
+            flex: 1 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+
+               /* Başlama sual inputu üçün CSS */
+.start-question-input input:focus {
+    outline: none;
+    border-color: var(--accent-pink);
+    box-shadow: 0 0 10px rgba(255, 0, 100, 0.3);
+}
+
+.start-question-input input::-webkit-inner-spin-button,
+.start-question-input input::-webkit-outer-spin-button {
+    opacity: 1;
+    height: 30px;
+}
+
+/* Progress circles üçün düzəliş */
+.progress-circle.active {
+    border: 2px solid var(--accent-pink);
+    box-shadow: 0 0 10px var(--accent-pink);
+}
+    </style>
+</head>
+<body>
+    <!-- Floating Background -->
+    <div class="floating-circles">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+    
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- Main Container -->
+    <div class="container glass-container">
+        <!-- Start Screen -->
+        <div class="start-container" id="start-container">
+            <h1 class="start-title">🌟 PREMIUM QUIZ 🌟</h1>
+            <p class="start-subtitle">Bilik sınağınıza xoş gəldiniz!</p>
+            
+            <div class="user-info glass-card">
+                <i class="fas fa-user-circle" style="font-size: 2rem; color: var(--primary-blue); margin-bottom: 10px;"></i>
+                <p id="user-greeting">Siz artıq giriş etmisiniz!</p>
+                <p style="font-size: 1rem; color: var(--accent-pink); margin-top: 10px;">
+                    <i class="fas fa-shield-alt"></i> Avtomatik giriş aktivdir
+                </p>
+            </div>
+            
+            <button class="btn btn-start" id="start-btn">
+                <i class="fas fa-play-circle" style="margin-right: 10px;"></i>KVİZƏ BAŞLA
+            </button>
+        </div>
+        
+        <!-- Quiz Header -->
+        <div class="quiz-header glass-card" id="quiz-header" style="display: none;">
+            <div class="header-item">
+                <div class="header-label">İSTİFADƏÇİ</div>
+                <div class="header-value" id="username-display">Qonaq</div>
+            </div>
+            <div class="header-item">
+                <div class="header-label">SUAL</div>
+                <div class="header-value" id="question-counter">1/250</div>
+            </div>
+            <div class="header-item">
+                <div class="header-label">VAXT</div>
+                <div class="header-value" id="timer-display">40s</div>
+            </div>
+        </div>
+        
+        <!-- Quiz Container -->
+        <div class="quiz-container" id="quiz-container" style="display: none;">
+            <!-- Progress Circles -->
+            <div class="progress-circles" id="progress-circles"></div>
+            
+            <!-- Progress Text -->
+            <div class="progress" id="progress">Sual 1 / 250</div>
+            
+            <!-- Timer -->
+            <div class="timer-container">
+                <div class="timer-bar" id="timer-bar"></div>
+            </div>
+            
+            <!-- Question -->
+            <div class="question-container glass-card">
+                <div class="question" id="question">Sual yüklənir...</div>
+                
+                <!-- Options -->
+                <div class="options-container" id="options-container"></div>
+                
+                <!-- Auto Next Message -->
+                <div class="auto-next-message" id="auto-next-message" style="display: none;"></div>
+            </div>
+            
+            <!-- Controls -->
+            <div class="controls-bottom">
+                <button class="btn btn-start" id="next-btn" style="display: none;">
+                    <i class="fas fa-forward" style="margin-right: 8px;"></i>NÖVBƏTİ SUAL
+                </button>
+                <div class="icon-btn" id="timer-toggle-btn" title="Vaxtı Dayandır/Davam et">
+                    <i class="fas fa-pause"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Result Container -->
+        <div class="result-container" id="result-container">
+            <h2 class="result-title">🎉 KVIZ TAMAMLANDI! 🎉</h2>
+            
+            <div class="score" id="score"></div>
+            
+            <!-- Stats -->
+            <div class="glass-card" style="padding: 30px; margin: 30px auto; max-width: 500px;">
+                <h3 style="color: var(--primary-blue); margin-bottom: 20px; font-size: 1.5rem;">
+                    <i class="fas fa-chart-bar" style="margin-right: 10px;"></i>STATİSTİKA
+                </h3>
+                <div id="stats-details" style="text-align: left; line-height: 2;">
+                    <!-- Stats will be inserted here -->
+                </div>
+            </div>
+            
+            <button class="btn btn-start" id="restart-btn">
+                <i class="fas fa-redo" style="margin-right: 10px;"></i>YENİDƏN BAŞLA
+            </button>
+        </div>
+    </div>
+    
+<script>
+  
+const allQuestions = [
+   
+  {
+    "question_number": 1,
+    "question_text": "İqtisadiyyat nəyi ifadə edir?",
+    "options": {
+      "a": "Maddi və mənəvi sahələr üzrə müxtəlif fəaliyyət formalarını göstərən sistemdir",
+      "b": "Maddi nemət və xidmətlərlə təmin edən xalq təsərrüfatı sahələrinin məcmusudur",
+      "c": "Sosial həyatın müxtəlif istiqamətlərini təsadüfi şəkildə müəyyən edən anlayışdır",
+      "d": "İnsanların fərdi fəaliyyətlərini bir-birindən asılı şəkildə göstərən sahədir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 2,
+    "question_text": "İqtisadiyyat sözünü ilk dəfə kim tətbiq etmişdir?",
+    "options": {
+      "a": "Ksenoft tərəfindən ev təsərrüfatı mənasında işlədilmişdir",
+      "b": "Platon tərəfindən ev təsərrüfatının ümumi izahı kimi işlədilmişdir",
+      "c": "Demokrit tərəfindən təsərrüfat sahələrinin təsviri kimi göstərilmişdir",
+      "d": "Herodot tərəfindən sosial münasibətlərin izahı üçün qeyd edilmişdir"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 3,
+    "question_text": "\"Oykonomiya\" anlayışı hansı sözlərin birləşməsindən yaranmışdır?",
+    "options": {
+      "a": "\"Otxos\" və \"nemos\" sözlərinin birləşməsi ilə formalaşmış anlayışdır",
+      "b": "\"Oykos\" və \"nomos\" sözlərinin birləşməsindən yaranmış anlayışdır",
+      "c": "\"Olyos\" və \"nemis\" sözlərinin qarşılığı olan ifadələrdən ibarətdir",
+      "d": "\"Okis\" və \"nomas\" sözlərinin məzmunundan formalaşmış anlayışdır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 4,
+    "question_text": "İqtisadiyyat neçə əsas tərkib hissəyə bölünür?",
+    "options": {
+      "a": "İki bölmədən ibarət olan və sahələr üzrə qurulan sistemdir",
+      "b": "Üç mərhələni əhatə edən iqtisadi tədqiqat sahələridir",
+      "c": "Dörd istiqamət üzrə öyrənilən mikro, mezo, makro və meqo iqtisadiyyatlardır",
+      "d": "Beş əsas sahəni əhatə edən istehsal yönümlü iqtisadi kateqoriyalardır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 5,
+    "question_text": "Mezoiqtisadiyyat nəyi öyrənir?",
+    "options": {
+      "a": "Ayrı-ayrı insanların tələbatını və bazar davranışlarını tədqiq edir",
+      "b": "Ümumi dövlət siyasətlərinin iqtisadi təsir istiqamətlərini izah edir",
+      "c": "Bir-biri ilə təsərrüfat əlaqələri üzrə bağlı olan sahə komplekslərinin iqtisadiyyatıdır",
+      "d": "Qlobal təsərrüfat əlaqələrinin təsadüfi inkişafını müəyyənləşdirir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 6,
+    "question_text": "Aqrar-sənaye kompleksi nəyi əhatə edir?",
+    "options": {
+      "a": "Xidmət sahələrinin genişləndirilməsi və təsadüfi istehlak proseslərini",
+      "b": "Kənd təsərrüfatı məhsullarının yetişdirilməsi, emalı və istehlakçıya çatdırılması",
+      "c": "Dağ-mədən sənayesinin inkişaf istiqamətləri və istehsal imkanlarını",
+      "d": "Energi resurslarının hasilatı və ölkələr üzrə bölüşdürülməsini"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 7,
+    "question_text": "Meqo iqtisadiyyat nəyi ifadə edir?",
+    "options": {
+      "a": "Bölgələr üzrə təsərrüfat sahələrinin təsadüfi fəaliyyət istiqamətlərini",
+      "b": "Ümumi iqtisadi göstəricilənin lokal səviyyədə qiymətləndirilməsini",
+      "c": "Sənaye müəssisələrinin istehsal nəticələrinin fərdi şəkildə hesablanmasını",
+      "d": "Bütövlükdə dünya iqtisadiyyatını və qlobal inteqrasiya proseslərini ifadə edir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 8,
+    "question_text": "Çoxsahəli milli iqtisadiyyatın yaranmasında kimlər iştirak edir?",
+    "options": {
+      "a": "Fərdi işçilər və müxtəlif istehlakçılar, kiçik təşkilatlar və bazar qurumları",
+      "b": "Kiçik biznes sahələri və məhdud istehsal obyektləri, bazar seqmentləri və xidmətlər",
+      "c": "Zavodlar, fabriklər, kombinatlar, şirkətlər, firmalar, tikinti obyektləri və fermer təsərrüfatları",
+      "d": "Xırda istehsal məntəqələri və satış nöqtələri, məişət xidmətləri və yerli bölmələr"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 9,
+    "question_text": "İstehsalın müəssisə səviyyəsində təşkili və idarə edilməsinə nə deyilir?",
+    "options": {
+      "a": "Regional iqtisadiyyatın ümumi idarə olunması və inkişaf istiqamətlərinin müəyyən edilməsi",
+      "b": "Milli təsərrüfatın bütün sahələrinin geniş miqyaslı koordinasiyası və balanslaşdırılması",
+      "c": "Müəssisə səviyyəsində istehsalın təşkili və idarə edilməsinə mikroiqtisadiyyat deyilir",
+      "d": "Qlobal iqtisadi münasibətlərin bütövlükdə təhlil edilməsi və əlaqələrin qurulması"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 10,
+    "question_text": "Mikroiqtisadiyyat səviyyəsində istehsalın yaxşı təşkili nəyi təmin edir?",
+    "options": {
+      "a": "Milli iqtisadiyyatın inkişafına təkan verir, çünki hər müəssisə onun tərkib hissəsidir",
+      "b": "Xarici bazarlarda mövqelərin təsadüfi genişlənməsinə və tələb strukturunun dəyişməsinə",
+      "c": "Əmək münasibətlərinin daha sərbəst inkişafə və istehsal kollektivlərinin dəyişməsinə",
+      "d": "İqtisadiyyatın sosial sahədə formalaşmasına və istehsalın zəif əlaqələnməsinə"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 11,
+    "question_text": "Mikroiqtisadiyyat hansı strukturların fəaliyyətini tədqiq edir?",
+    "options": {
+      "a": "Dövlət qurumlarının sosial proqramlarını və inzibati idarəetmə mexanizmlərini",
+      "b": "Qlobal iqtisadi sistemləri və beynəlxalq təşkilatların fəaliyyət istiqamətlərini",
+      "c": "Müəssisələr, istehsal firmaları, əmtəə və maliyyə bazarı, banklar və ev təsərrüfatları",
+      "d": "Regional idarəetmə orqanlarını və hökumətlərarası iqtisadi münasibətləri"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 12,
+    "question_text": "Xalq təsərrüfatını müəssisə səviyyəsində idarə etmək niyə daha asandır?",
+    "options": {
+      "a": "Çünki idarəetmə funksiyaları əsasən dövlət qurumları tərəfindən həyata keçirilir",
+      "b": "Çünki istehsal prosesləri yalnız yerli resurslara əsaslanan sadə üsullarla aparılır",
+      "c": "Çünki müəssisə səviyyəsində istehsalın inkişafını təşkil etmək makrosəviyyəyə nisbətən asandır",
+      "d": "Çünki müəssisələr məhdud istehsal əlaqələrindən istifadə edən struktur hesab olunur"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 13,
+    "question_text": "Mikroiqtisadiyyat adı altında nə işlədilir?",
+    "options": {
+      "a": "Müəssisələr və müxtəlif iqtisadi obyektlər mikroiqtisadiyyat adı altında işlədilir",
+      "b": "Regional istehsal məntəqələri və sosial xidmət qurumları kimi müxtəlif strukturlar",
+      "c": "Kənd təsərrüfatı qurumları və fermer birlikləri kimi təsərrüfat sahələri",
+      "d": "İri sənaye kompleksləri və ölkə üzrə geniş istehsal sahələri"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 14,
+    "question_text": "Sahibkarların fəaliyyətini milli iqtisadiyyat səviyyəsində yönləndirmək niyə vacibdir?",
+    "options": {
+      "a": "Sahibkarlıq fəaliyyəti yalnız yerli bazarların inkişafını təşkil etdiyi üçün",
+      "b": "İstehsal prosesləri bütün hallarda bir müəssisə daxilində idarə olunduğu üçün",
+      "c": "Çünki bir çox problemləri firmanı mikroiqtisadiyyat səviyyəsində həll etmək mümkün deyil",
+      "d": "Sahibkarların fəaliyyəti satış bazarlarının lokal tənzimlənməsi ilə məhdudlaşdığı üçün"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 15,
+    "question_text": "Makroiqtisadiyyat nəyi öyrənən elm sahəsidir?",
+    "options": {
+      "a": "Ayrı-ayrı müəssisələrin fəaliyyət mexanizmlərini və istehsal strukturunun tərkibini öyrənən sahə",
+      "b": "Bazar subyektlərinin məhdud iqtisadi resurslardan istifadə qaydalarını araşdıran elm istiqaməti",
+      "c": "Sosial təminat sistemlərinin və sosial siyasətin idarə olunması prinsiplərini izah edən sahə",
+      "d": "İqtisadi obyektlərin bazarda qarşılıqlı fəaliyyətlərini və iqtisadiyyatın cəmiyyət səviyyəsində fəaliyyətini öyrənən elm sahəsi"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 16,
+    "question_text": "Mikroiqtisadiyyatla makroiqtisadiyyat arasında əsas fərq nədədir?",
+    "options": {
+      "a": "Mikroiqtisadiyyat yalnız sənaye istehsalını, makroiqtisadiyyat isə kənd təsərrüfatını təhlil edir",
+      "b": "Mikroiqtisadiyyat qısa müddətli bazar proseslərini, makroiqtisadiyyat isə uzunmüddətli istehsalı araşdırır",
+      "c": "Mikroiqtisadiyyat ayrı-ayrı bazarlarda tələb və təklifi, makroiqtisadiyyat isə bütövlükdə cəmiyyətdə tələb və təklifi öyrənir",
+      "d": "Mikroiqtisadiyyat yalnız büdcə xərclərini, makroiqtisadiyyat isə maliyyə siyasətini araşdırır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 17,
+    "question_text": "Makroiqtisadiyyatın əsas göstəricilərindən biri hansıdır?",
+    "options": {
+      "a": "Ümumi milli məhsul, ümumi daxili məhsul və milli məhsul",
+      "b": "Regional bazarlarda istehsal olunan malların yerli alıcı tərəfindən seçilmə səviyyəsi",
+      "c": "İstehlakçıların orta aylıq xərcləri və ticarət şirkətlərinin satış həcmləri",
+      "d": "Müəssisələrin istehsal gücü üzrə illik istehsal ehtiyatlarının ölçülməsi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 18,
+    "question_text": "Ümumi milli məhsul necə müəyyən edilir?",
+    "options": {
+      "a": "Yeni yaradılan məhsulların yalnız daxili bazarda satış həcminə görə hesablanır",
+      "b": "Yalnız dövlət müəssisələrinin istehsal etdiyi məhsulların ümumi dəyərinə əsaslanır",
+      "c": "Bir il ərzində ölkə daxilində və xaricində istehsal olunmuş malların və xidmətlərin məcmu bazar dəyəri kimi müəyyən olunur",
+      "d": "Ölkənin ixrac etdiyi məhsulların dəyərinin idxal olunan məhsullarla müqayisəsinə əsaslanır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 19,
+    "question_text": "Milli gəlir necə hesablanır?",
+    "options": {
+      "a": "Ümumi milli məhsula istehsal xərcləri əlavə edilməklə müəyyən olunur",
+      "b": "Ümumi daxili məhsula istehlak olunan xammalın dəyərinin çıxılması yolu ilə əldə edilir",
+      "c": "Ümumi daxili məhsulun dəyərindən amortizasiya xərcləri çıxıldıqdan sonra qalan hissə milli gəlir hesab olunur",
+      "d": "Ümumi məhsula əlavə olunan bazar qiymət dəyişikliyi nəzərə alınmaqla müəyyən olunur"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 20,
+    "question_text": "İqtisadi nəzəriyyə niyə iqtisadi kateqoriyalara müraciət edir?",
+    "options": {
+      "a": "Çünki kateqoriyalar istehsal prosesində yeni texnoloji avadanlığın tətbiq olunmasını izah edir",
+      "b": "Çünki kateqoriyalar müasir bazarların əsas hüquqi mexanizmlərini təsvir etmək üçün istifadə olunur",
+      "c": "Çünki kateqoriyalar yalnız iqtisadiyyatın tarixi inkişaf mərhələlərini təsnif etmək üçün lazımdır",
+      "d": "Çünki kateqoriyalar cəmiyyətin təsərrüfat həyatında gedən prosesləri izləyib təhlil etmək üçün nəzəri anlayışlar kimi tətbiq olunur"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 21,
+    "question_text": "İqtisadi kateqoriyalar nəyi ifadə edir?",
+    "options": {
+      "a": "Təsərrüfat fəaliyyətinin yalnız maliyyə tərəflərini və bazar strukturunun rəsmi hissəsini",
+      "b": "Sosial münasibətlərdə insanların davranış qaydalarını və praktiki əmək normalarını",
+      "c": "İqtisadi hadisələrin və təsərrüfat həyatının müxtəlif proseslərinin ən mühüm tərəflərini ifadə edən nəzəri anlayışları",
+      "d": "İqtisadiyyatın yalnız istehlak mərhələsində baş verən prosesləri və qiymət dəyişikliyini"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 22,
+    "question_text": "İqtisadi kateqoriyaların mahiyyətini bilmədən nə mümkün olmur?",
+    "options": {
+      "a": "Dövlətin xarici ticarət siyasətinin hüquqi əsaslarını təhlil etmək",
+      "b": "Müəssisələrdə istehsal xərclərinin mühasibat uçotunu aparmaq",
+      "c": "Maliyyə resurslarının bölgüsünü və qanunvericiliyin tələblərini müəyyənləşdirmək",
+      "d": "Təsərrüfat həyatının mürəkkəb proseslərindən baş çıxarmaq və onları izah etmək"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 23,
+    "question_text": "Aşağıdakılardan hansı iqtisadi kateqoriyalardan biri hesab olunur?",
+    "options": {
+      "a": "Mülkiyyət, torpaq, əmtəə, pul, istehsal, bölgü, mübadilə, istehlak, ticarət, kapital, əmək, gəlir və s.",
+      "b": "Dövlət protokolları, inzibati bölgü qaydaları, rəsmi qurumların təsnifatı",
+      "c": "İstirahət normaları, sosial fəaliyyət planları, bədii yaradıcılıq göstəriciləri",
+      "d": "İnzibati idarəetmə bölmələri, dövlət təşkilatlarının struktur sxemləri"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 24,
+    "question_text": "İqtisadi nəzəriyyə fənnində iqtisadi qanunların hansı tərəfləri təhlil edilir?",
+    "options": {
+      "a": "Qanunların yalnız tarixi inkişaf mərhələləri və hüquqi sənədlərdə tətbiq formaları",
+      "b": "Qanunların sosial sferada insanların davranış qaydaları ilə bağlı təsviri",
+      "c": "Qanunların mahiyyəti, təzahür formaları və fəaliyyət mexanizmi",
+      "d": "Qanunların yalnız dövlət sektorunda büdcə bölgüsünə təsiri"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 25,
+    "question_text": "İqtisadi qanunları həyatda \"xalis\" və \"cılpaq\" şəkildə müşahidə etməməyimizin səbəbi nədir?",
+    "options": {
+      "a": "Çünki iqtisadi qanunlar gündəlik təsərrüfat fəaliyyətində yalnız rəsmi sənədlərlə tətbiq edilir",
+      "b": "Çünki iqtisadi qanunların dərk edilməsi, öyrənilməsi və üzə çıxarılması iqtisadi nəzəriyyənin funksiyasıdır",
+      "c": "Çünki iqtisadi qanunlar yalnız dövlət müəssisələrinə aid olan normativ qaydalardan ibarətdir",
+      "d": "Çünki iqtisadi qanunlar real təsərrüfat proseslərində sabit struktura malik olmayan dəyişkən hadisələrdir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 26,
+    "question_text": "İqtisadi qanunların fəaliyyət mexanizmini öyrənmək nə üçün əhəmiyyətlidir?",
+    "options": {
+      "a": "Çünki iqtisadi qanunların təsiri yalnız maliyyə bazarlarında baş verir və başqa sahələrə təsir etmir",
+      "b": "Çünki iqtisadi qanunların mahiyyəti yalnız istehsal sahəsində tətbiq olunduğu üçün izah tələb edir",
+      "c": "Çünki iqtisadi qanunların təsirini müəyyən etmək üçün onların yalnız statistik məlumatlarla təsdiqlənməsi kifayətdir",
+      "d": "Çünki hər bir qanunun fəaliyyət mexanizmini, təsir dairəsini və təzahür formalarını öyrənmək mühüm nəzəri və əməli əhəmiyyət kəsb edir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 27,
+    "question_text": "Sərbəst bazar iqtisadiyyatında ən geniş təsir dairəsinə malik olan iqtisadi qanunlara hansı daxildir?",
+    "options": {
+      "a": "İstehsal normaları, dövlət nəzarəti qaydaları və sosial təminat prinsipləri",
+      "b": "Kapital axınının hüquqi tənzimi və əmək bazarında inzibati məhdudiyyətlər",
+      "c": "Dəyər qanunu, qiymət qanunu, pul tədavülü, təlabatın artması, tələb, təklif, rəqabət kimi qanunlar",
+      "d": "Dövlət idarəetməsinin struktur prinsipləri və inzibati bölgü qaydaları"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 28,
+    "question_text": "Keçid iqtisadiyyatı şəraitində nəyi öyrənmək vacib hesab olunur?",
+    "options": {
+      "a": "Dövlət büdcəsinin yalnız xərclər istiqamətləri üzrə dəyişmə mexanizmini təhlil etmək",
+      "b": "İstehsal müəssisələrinin mühasibat uçotu sənədlərini vahid sistem üzrə strukturlaşdırmaq",
+      "c": "Ümumi iqtisadi qanunların və prinsiplərin bu şəraitdə necə və hansı istiqamətdə təsir göstərə bilməsini araşdırmaq",
+      "d": "Bazar subyektlərinin hüquqi məsuliyyət formalarını müəyyən etmək və təsnifləşdirmək"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 29,
+    "question_text": "Milli iqtisadiyyatda iqtisadi kateqoriyaların təsirini öyrənərkən nə nəzərə alınmalıdır?",
+    "options": {
+      "a": "Ölkənin yalnız rəsmi büdcə gəlirləri və inzibati bölgü qaydaları",
+      "b": "Hər bir ölkənin və regionun maddi, iqtisadi və mənəvi dəyərləri, konkret iqtisadi şəraiti",
+      "c": "Sosial təminat proqramlarının struktur sxemləri və icra orqanlarının səlahiyyət bölgüsü",
+      "d": "Müəssisələrin istehsal gücü və texniki avadanlıqların istismar müddətləri"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 30,
+    "question_text": "Bazarın iqtisadi kateqoriya kimi hansı sahələrlə sıx bağlı olduğu göstərilir?",
+    "options": {
+      "a": "Bazarın mübadilə, tədavül, ticarət və ticarət xidmətləri ilə sıx bağlı olması",
+      "b": "Bazarın sosial təminat, əmək münasibətləri və inzibati bölgü prinsipləri ilə bağlılığı",
+      "c": "Bazarın dövlət büdcəsi, fiskal siyasət və tənzimləmə mexanizmləri ilə əlaqələri",
+      "d": "Bazarın yalnız sənaye istehsalı, texnoloji proseslər və enerji resursları ilə əlaqəsi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 31,
+    "question_text": "Bazarın tarixi inkişafı haqqında mətnə əsasən hansı fikir doğrudur?",
+    "options": {
+      "a": "Bazarın tarixi inkişafı yalnız son iki minillikdə formalaşmış iqtisadi münasibətlərlə müəyyən olunur",
+      "b": "Bazarın yaranması sənaye inqilabından sonra iqtisadi dəyişikliklər nəticəsində meydana çıxmışdır",
+      "c": "Bazarın 6-7 min il əvvəl yaranması və təbii-tarixi inkişaf nəticəsində formalaşması mətnin əsas fikridir",
+      "d": "Bazarın meydana gəlməsi müasir maliyyə institutlarının formalaşması ilə əlaqədardır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 32,
+    "question_text": "Mübadilənin iqtisadi kateqoriya kimi birinci tərəfi nəyi ifadə edir?",
+    "options": {
+      "a": "Mübadilənin yalnız istehsal vasitələrinin yenilənməsi prosesini əhatə etməsini",
+      "b": "Mübadilənin dövlət və bələdiyyə strukturları arasında bölgü münasibətlərini",
+      "c": "Mübadilənin vergi münasibətlərinin formalaşması və tənzimlənməsi ilə əlaqəsini",
+      "d": "Əmtəə və xidmətlərin hərəkəti prosesini, yəni maddələrin ictimai mübadiləsini ifadə etməsini"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 33,
+    "question_text": "Mübadilənin ikinci tərəfi kimi mətn hansı məzmunu göstərir?",
+    "options": {
+      "a": "Mübadilənin yalnız istehlakçıların şəxsi sərvətinin artırılması məqsədini daşımasını",
+      "b": "Mübadilənin yalnız istehsalçıların fərdi gəlir strukturunu optimallaşdırmasını",
+      "c": "Əmək nəticələrinin başqaları üçün, ictimai tələbatı ödəmək məqsədi ilə hərəkət etməsini və insanlar arasındakı iqtisadi əlaqələri təmsil etməsini",
+      "d": "Mübadilənin yalnız texniki infrastrukturun inkişafı ilə bağlı iqtisadi prosesləri əhatə etməsini"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 34,
+    "question_text": "Mətnə əsasən mübadilə təsərrüfata necə təsir edir?",
+    "options": {
+      "a": "Mübadilə nəticəsində təsərrüfata təcrid olunmuş əmtəə istehsalçıları və istehlakçıları təmasda olurlar",
+      "b": "Mübadilə təsərrüfat bölmələrinin yalnız istehsal prosesində əlaqə yaratmasına imkan verir",
+      "c": "Mübadilə təsərrüfata yalnız dövlət müəssisələri vasitəsilə təsir edir və fərdi istehsalçıları əhatə etmir",
+      "d": "Mübadilə təsərrüfat bölmələrinin yalnız istehlak mərhələsində əlaqələr qurmasına imkan yaradır"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 35,
+    "question_text": "Mübadilənin geniş mənada hansı məzmunu ifadə etdiyi göstərilir?",
+    "options": {
+      "a": "Mübadilənin texniki avadanlıqların yenilənməsi ilə bağlı iqtisadi fəaliyyəti əhatə etməsi",
+      "b": "Mübadilənin yalnız müxtəlif istehsal sahələrində sənaye məhsullarının dəyişdirilməsi olması",
+      "c": "Fəaliyyət, xidmət, təcrübə, nəticə və s. mübadiləsinin geniş məna kimi qiymətləndirilməsi",
+      "d": "Mübadilənin dövlət idarəetməsində inzibati qərarların dəyişdirilməsi prosesini əhatə etməsi"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 36,
+    "question_text": "Mübadilənin dar mənada hansı proses kimi təqdim edilməsi mətnə görə doğrudur?",
+    "options": {
+      "a": "Mübadilənin müxtəlif sahələrdə investisiya axınlarının dəyişdirilməsini nəzərdə tutması",
+      "b": "Mübadilənin mövcud istehsal vasitələrinin təkrar istehsal üçün yenilənməsi olması",
+      "c": "Mübadilənin beynəlxalq maliyyə münasibətlərinin formalaşması ilə əlaqələndirilməsi",
+      "d": "Əməyi nəticələri və ya məhsul mübadiləsinin dar mənanı təşkil etməsi"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 37,
+    "question_text": "Əmtəə tədavülü mətnə əsasən hansı xüsusiyyətə malikdir?",
+    "options": {
+      "a": "Əmtəə tədavülü yalnız əmtəə istehsalçıları arasında təsərrüfat müqavilələrinin bağlanmasıdır",
+      "b": "Əmtəə tədavülü istehsal prosesində texniki avadanlıqların dəyişdirilməsi kimi təqdim edilir",
+      "c": "Pul vasitəsi ilə (Ə-P-Ə) həyata keçirilən daha inkişaf etmiş əmtəə mübadiləsi formasıdır",
+      "d": "Əmtəə tədavülü yalnız yerli bazarlarda şəffaf qiymət siyasətinin formalaşdırılmasıdır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 38,
+    "question_text": "Ticarətin mahiyyəti mətnə əsasən nə ilə izah olunur?",
+    "options": {
+      "a": "Ticarətin yalnız mübadilə prosesində rəqəmsal platformaların tətbiqindən ibarət olması ilə",
+      "b": "Ticarətin dövlət müəssisələrinin istehsal gücünün artırılmasına yönəlməsi ilə",
+      "c": "Ticarətin müxtəlif iqtisadi regionlarda istehsal potensialının qiymətləndirilməsi ilə",
+      "d": "Əmtəə mübadiləsi və alqı-satqı aktlarının həyata keçirilməsi üzrə fəaliyyət olması ilə"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 39,
+    "question_text": "Ticarət xidmətlərinin iqtisadi mahiyyəti necə xarakterizə olunur?",
+    "options": {
+      "a": "Ticarət xidmətlərinin yalnız malların istehsal xərclərinin hesablanması ilə bağlı olması",
+      "b": "Ticarət xidmətlərinin maliyyə bazarlarında sərmayələrin idarə olunması kimi təqdim edilməsi",
+      "c": "Əmtələrin alqı-satqısını həyata keçirərək insanların vasitəçilik fəaliyyəti münasibətlərini əhatə etməsi",
+      "d": "Ticarət xidmətlərinin ancaq nəqliyyat infrastrukturunun yenilənməsi ilə bağlı olması"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 40,
+    "question_text": "Bazar iqtisadiyyatda hansı əsas sualların cavabını müəyyənləşdirir?",
+    "options": {
+      "a": "Nə istehsal etməli, kim üçün etməli, necə istehsal etməli suallarını müəyyənləşdirir",
+      "b": "Necə bölüşdürülməlidir, hansı sabit resurslardan istifadə olunmalıdır, kim idxal etməlidir",
+      "c": "Kim istehlak etməlidir, necə ticarət qurulmalıdır, hansı bazarlar yaradılmalıdır",
+      "d": "Hansı valyutadan istifadə edilməli, necə ixrac olunmalı, hansı resurslar saxlanılmalıdır"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 41,
+    "question_text": "Həvəsləndirici funksiyanın mahiyyəti mətnə görə nədən ibarətdir?",
+    "options": {
+      "a": "İstehsalçıların yalnız bazar risklərindən qorunmasına şərait yaratmaqdan ibarətdir",
+      "b": "İstehsalçıların yalnız mövsümi fəaliyyətlərinin tənzimlənməsindən ibarətdir",
+      "c": "İstehsalçıların yeni məhsul yaratmağa, az xərclə istehsal etməyə və gəlir götürməyə maraqlı edilməsidir",
+      "d": "İstehsalçıların dövlət subsidiyalarından daha çox istifadə etməsinə imkan verməsidir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 42,
+    "question_text": "Əmtəə və xidmətlər bazarına hansı fəaliyyətlər daxildir?",
+    "options": {
+      "a": "Sənaye avadanlıqlarının idxalı, iri tikinti layihələrinin maliyyələşdirilməsi",
+      "b": "Maliyyə aktivləri və qiymətli kağızların sərbəst alınması və satılması",
+      "c": "Patentlərin, lisenziyaların elmi-texniki yeniliklərin alqı-satqısının aparıldığı sahədir",
+      "d": "Məişət, nəqliyyat, mədəniyyət, təhsil, səhiyyə üzrə pullu xidmətlərin daxil olduğu bazardır"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 43,
+    "question_text": "İş qüvvəsi bazarında nə baş verir?",
+    "options": {
+      "a": "Torpaq sahələrinin alqı-satqısı və uzunmüddətli icarəyə verilməsi baş verir",
+      "b": "Sənaye müəssisələrinin istehsal vasitələrinin dəyişdirilməsi həyata keçirilir",
+      "c": "Müqavilələr üzrə iş qüvvəsinin alqı-satqısı və ya muzdla tutulması həyata keçirilir",
+      "d": "Fərqli ölkə valyutalarının və qiymətli kağızların alqı-satqısı təşkil olunur"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 44,
+    "question_text": "Elmi-texniki tədqiqatlar bazarının funksiyası nədən ibarətdir?",
+    "options": {
+      "a": "Mənzillərin, bağ evlərinin və digər daşınmaz əmlakın sərbəst alqı satqısından ibarətdir",
+      "b": "Fərqli ölkələrin valyutalarının və istiqrazların alqı-satqısının aparılmasını təmin edir",
+      "c": "Hazır iş variantlarının, innovasiyaların, patentlərin, kəşflərin və lisenziyaların alqı-satqısını əhatə edir",
+      "d": "Torpaq sahələrinin müxtəlif istifadə formalarında mübadiləsini təşkil edir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 45,
+    "question_text": "\"İnfrastruktur\" məfhumu iqtisadi təhlildə ilk dəfə hansı məqsədlə işlənmişdir?",
+    "options": {
+      "a": "Silahlı qüvvələrin həyat qabiliyyətini təmin edən obyekt və qurğuların struktur və funksiyalarını göstərmək üçün",
+      "b": "Əmtəə və xidmətlərin bazar qiymətlərinin formalaşmasını və tənzimlənməsini anlamaq üçün",
+      "c": "Dövlət maliyyə idarələrinin və büdcə proseslərinin optimallaşdırılmasını göstərmək üçün",
+      "d": "Sahibkar fəaliyyətinin təşkili və kommersiya əməliyyatlarının səmərəliliyini izah etmək üçün"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 46,
+    "question_text": "\"İnfrastruktur\" sözünün latın mənşəyi və mənası necədir?",
+    "options": {
+      "a": "Aşağıdan və yuxarıdan strukturlaşdırılmış sistem və xidmətlərin təşkili",
+      "b": "Aşağı, altında; struktura -- tikili yerləşmədən əmələ gəlmiş və maddi obyektləri ifadə edir",
+      "c": "Sənaye və iqtisadi müəssisələrin fəaliyyətini dəstəkləyən infrastruktur resurslarının toplusu",
+      "d": "Dövlət və cəmiyyət resurslarının birləşdirilməsi və xidmətlər sisteminin formalaşması"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 47,
+    "question_text": "Müəlliflərin infrastruktur anlayışına görə əsas vəzifəsi nədir?",
+    "options": {
+      "a": "Dövlət siyasətinin tətbiqinə dəstək verərək bazar iqtisadiyyatını formalaşdırmaqdır",
+      "b": "Sahibkarların mənfəətini artırmaq və ticarət əməliyyatlarını optimallaşdırmaqdır",
+      "c": "İstehsala və əhaliyə xidmət göstərmək, əməliyyat və fəaliyyət üçün lazımı maddi-texniki bazanı təmin etməkdir",
+      "d": "İstehsal və xidmət sektorlarını yalnız texnoloji tərəfdən dəstəkləməkdir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 48,
+    "question_text": "İnfrastrukturun bir baxışa görə məzmunu necə təyin olunur?",
+    "options": {
+      "a": "Dövlət büdcəsi və iqtisadi siyasətin həyata keçirilməsi üçün maddi resursların təhlili",
+      "b": "Sənaye müəssisələrinin uğurlu fəaliyyəti üçün lazımı maddi-texniki bazanı təmin edən obyekt və qurğuların yığılmış kompleksidir",
+      "c": "Beynəlxalq ticarət və valyuta əməliyyatlarının tənzimlənməsi üçün bütün bazar strukturu",
+      "d": "Təhsil, səhiyyə və mədəniyyət sahələrinin maddi təminatı və bazar münasibətləri"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 49,
+    "question_text": "XX əsrin 40-cı illərində Qərbdə infrastruktur məfhumu hansı sahələri əhatə etməyə başladı?",
+    "options": {
+      "a": "Maliyyə bazarları və bank sistemi ilə bağlı əməliyyatların tənzimlənməsi",
+      "b": "Dövlət büdcəsi və vergi siyasəti çərçivəsində iqtisadi planlaşdırma",
+      "c": "Maddi istehsal və sənaye sahələrinə xidmət göstərən obyekt və qurğuların məcmusu kimi başa düşülməyə başladı",
+      "d": "Təhsil, səhiyyə və ictimai xidmətlərin maddi təminatı"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 50,
+    "question_text": "İnfrastrukturun iqtisadiyyatda rolu necə izah olunur?",
+    "options": {
+      "a": "Ticarət əməliyyatları və xidmətlərin düzgün təşkili üçün kommunikasiya şəbəkəsini təmin edir",
+      "b": "Dövlət büdcəsi, vergi və pul siyasətini həyata keçirmək üçün əsas alət rolunu oynayır",
+      "c": "Milli sərvətin bir hissəsi kimi maddi sərvəti yığaraq milli iqtisadiyyatın fəaliyyət sahəsini maneəsiz təmin edir",
+      "d": "Sahibkarların gəlirlərini optimallaşdırır və bazar risklərini minimuma endirir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 51,
+    "question_text": "Mikroiqtisadiyyat nəyi öyrənir və tədqiq edir?",
+    "options": {
+      "a": "Milli gəlir, ümumi daxili məhsul və cəmiyyət səviyyəsində iqtisadi artımı",
+      "b": "Dövlət büdcəsi, mərkəzi bank və maliyyə siyasətini",
+      "c": "Beynəlxalq ticarət və valyuta məzənnələrinin dəyişməsini",
+      "d": "Müəssisə və istehsal firmalarının fəaliyyəti, bazar, maliyyə və ev təsərrüfatlarının qarşılıqlı əlaqələrini"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 52,
+    "question_text": "Makroiqtisadiyyatın əsas göstəricilərindən biri hansıdır?",
+    "options": {
+      "a": "Ümumi milli məhsul, ümumi daxili məhsul və milli gəlir",
+      "b": "İşçi qüvvəsinin müqavilələr üzrə alqı-satqısı və əmək bazarının təşkili",
+      "c": "Ticarət xidmətləri və bazar əməliyyatlarının səmərəliliyi",
+      "d": "İstehsal vasitələrinin bazar qiymətləri və resursların paylanması"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 53,
+    "question_text": "Mikro və makroiqtisadiyyat arasındakı əsas fərq nədir?",
+    "options": {
+      "a": "Mikro yalnız istehsal vasitələrinə baxır, makro yalnız xidmət sahələrinə",
+      "b": "Mikro yalnız dövlət siyasəti ilə məşğul olur, makro yalnız sahibkarlarla",
+      "c": "Mikro iqtisadiyyatda pul və valyuta rolu yoxdur, makro iqtisadiyyatda var",
+      "d": "Mikroiqtisadiyyat ayrı müəssisə səviyyəsində iqtisadi fəaliyyəti, makroiqtisadiyyat isə cəmiyyət səviyyəsində bütün iqtisadi prosesi öyrənir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 54,
+    "question_text": "Bazar obyektlərindən hansı istehsalın həyata keçirilməsi üçün zəruri resursları əhatə edir?",
+    "options": {
+      "a": "Əmtəə və xidmətlərin satışı və mübadiləsi üzrə bazar əməliyyatları",
+      "b": "İşçi qüvvəsinin müqavilələr üzrə istifadəsi və əmək müqavilələri",
+      "c": "Valyuta, qiymətli kağızlar və maliyyə əməliyyatları bazarı",
+      "d": "İstehsal vasitələri bazarı -- əmək cisimləri, xammal, materiallar və avadanlıqları əhatə edir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 55,
+    "question_text": "Bazar infrastrukturu nəyi əhatə edir?",
+    "options": {
+      "a": "Dövlət büdcəsi və iqtisadi siyasətin həyata keçirilməsi üçün maliyyə resurslarını",
+      "b": "Sahibkarların fəaliyyətini optimallaşdırmaq üçün ticarət əməliyyatlarını və xidmətləri",
+      "c": "Əmtəə və xidmətlərin hərəkətini, alqı-satqı aktlarını və bazara xidmət edən institutlar, sistem və xidmət müəssisələrinin təşkilatı-hüquqi formalarını",
+      "d": "Beynəlxalq ticarət və valyuta əməliyyatlarının tənzimlənməsi və monitorinqini"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 56,
+    "question_text": "Müasir bazar infrastrukturunun bir elementi hansıdır?",
+    "options": {
+      "a": "Dövlət vergi siyasətinin planlaşdırılması və büdcənin tənzimlənməsi",
+      "b": "Birjalar -- əmtəə, xammal, valyuta və onların təşkilatı, rəsmiləşdirilmiş vasitəçiliyi",
+      "c": "Sahibkarların mənfəətinin optimallaşdırılması və biznes fəaliyyətinin təşkili",
+      "d": "İşçi qüvvəsinin əmək müqavilələrinin tənzimlənməsi və kollektiv razılaşmalar"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 57,
+    "question_text": "Hərraclar və yarmarkalar bazar infrastrukturunda hansı məqsədi xidmət edir?",
+    "options": {
+      "a": "Dövlət büdcəsi və vergi gəlirlərini artırmaq üçün iqtisadi əməliyyatlar",
+      "b": "Beynəlxalq ticarət əməliyyatları və valyuta bazarının idarə edilməsi",
+      "c": "Əmtəə və xidmətlərin təşkil edilmiş alqı-satqısını təmin edən qeyri-birja vasitəçiliyi formaları",
+      "d": "Sahibkarların istehsal xərclərini və mənfəətini optimallaşdırmaq"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 58,
+    "question_text": "Kredit sistemi və kommersiya banklarının funksiyası nədir?",
+    "options": {
+      "a": "Dövlət büdcəsi və vergi sistemini dəstəkləmək üçün iqtisadi əməliyyatlar",
+      "b": "İqtisadi fəaliyyət iştirakçılarına maliyyə resursları və borclanma imkanları təmin etmək",
+      "c": "Əmtəə və xidmətlərin alqı-satqısını təşkil etmək və bazar qiymətlərini formalaşdırmaq",
+      "d": "Beynəlxalq ticarət əməliyyatlarını və valyuta məzənnələrini tənzimləmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 59,
+    "question_text": "Əhalinin məşğulluğunun tənzimlənməsi sisteminə hansı təşkilatlar daxildir?",
+    "options": {
+      "a": "Dövlət büdcəsi və vergi müfəttişliyi orqanları",
+      "b": "Sahibkarların istehsal və xidmət fəaliyyətini təşviq edən kommersiya agentlikləri",
+      "c": "Beynəlxalq maliyyə institutları və valyuta bazarı əməliyyatları",
+      "d": "Hökumət və qeyri-hökumət mərkəzləri, əmək birjaları və məşğulluğa dəstək sistemləri"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 60,
+    "question_text": "İnformasiya texnologiyaları və işgüzar kommunikasiya vasitələrinin rolu nədir?",
+    "options": {
+      "a": "Dövlət büdcəsi və vergi siyasətinin tənzimlənməsini həyata keçirmək",
+      "b": "Bazar iştirakçılarına məlumat təmin etmək, qərar qəbulunu asanlaşdırmaq və kommunikasiya əlaqələrini qurmaq",
+      "c": "Sahibkarların mənfəətini artırmaq və ticarət əməliyyatlarını optimallaşdırmaq",
+      "d": "İşçi qüvvəsinin əmək müqavilələrini və kollektiv razılaşmaları təşkil etmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 61,
+    "question_text": "Kommersiya təsərrüfat riskinin sığortalanması sistemi hansı məqsədə xidmət edir?",
+    "options": {
+      "a": "Dövlət büdcəsi və vergi gəlirlərini təmin etmək",
+      "b": "Sahibkarların və müəssisələrin maliyyə risklərini azaltmaq və bazar əməliyyatlarını təhlükəsizləşdirmək",
+      "c": "Əmtəə və xidmətlərin alqı-satqısını təşkil etmək",
+      "d": "Beynəlxalq ticarət və valyuta əməliyyatlarını tənzimləmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 62,
+    "question_text": "Xüsusi reklam agentlikləri və informasiya mərkəzlərinin bazardakı funksiyası nədir?",
+    "options": {
+      "a": "Dövlət siyasətini həyata keçirmək və iqtisadi idarəçiliyi təmin etmək",
+      "b": "Əmtəə və xidmətlərin təşviqi, məlumatlandırılması və istehlakçıya çatdırılmasını təmin etmək",
+      "c": "Sahibkarların gəlirlərini artırmaq və mənfəət əməliyyatlarını optimallaşdırmaq",
+      "d": "İşçi qüvvəsinin kollektiv müqavilələr üzrə fəaliyyətini tənzimləmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 63,
+    "question_text": "Gömrük sistemi bazar infrastrukturunda hansı rolu oynayır?",
+    "options": {
+      "a": "Dövlət büdcəsi və vergi siyasətinin icrasını təşkil etmək",
+      "b": "Beynəlxalq maliyyə və valyuta əməliyyatlarını dəstəkləmək",
+      "c": "Sahibkarların mənfəət əməliyyatlarını optimallaşdırmaq",
+      "d": "Əmtəə və xidmətlərin ölkəyə daxil olmasını, ixracını və beynəlxalq mübadiləsini tənzimləmək"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 64,
+    "question_text": "Muzdla işləyənlərin həmkarlar ittifaqları və kommersiya-sərgi kompleksləri bazarda hansı funksiyanı yerinə yetirir?",
+    "options": {
+      "a": "Dövlət büdcəsi və vergi siyasətini həyata keçirmək",
+      "b": "Beynəlxalq ticarət və valyuta əməliyyatlarını tənzimləmək",
+      "c": "İşçi hüquqlarını qorumaq, əmək şəraitini təmin etmək və müəssisələrarası ticarət və sərgi fəaliyyətini təşviq etmək",
+      "d": "Sahibkarların mənfəətini və bazar əməliyyatlarının səmərəliliyini artırmaq"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 65,
+    "question_text": "Birjanın əsas mahiyyəti nədir?",
+    "options": {
+      "a": "Müxtəlif sahələr üzrə təsərrüfat subyektlərinin maarifləndirilməsi üçün iqtisadi əlaqələrin qurulması",
+      "b": "Kütləvi standart əmtəələrin topdansatış ticarətinin təşkili və valyuta, iş qüvvəsi, qiymətli kağızlarla sistematik əməliyyatlar aparılması",
+      "c": "İstehsal müəssisələrinin fəaliyyətinin koordinasiyası üçün maliyyə resurslarının idarə edilməsi",
+      "d": "Beynəlxalq bazarlarda dövlətin ticarət siyasətini formalaşdıran inzibati qərarların verilməsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 66,
+    "question_text": "Birjanın dövlət səhmdar təsisatı kimi yerinə yetirdiyi funksiyalardan biri hansıdır?",
+    "options": {
+      "a": "Sahibkarlar arasında istehsal resurslarının bölüşdürülməsi üzrə inzibati qərarların icrası",
+      "b": "İqtisadi fəaliyyətin tənzimlənməsi üçün statistik göstəricilərin toplanması və təsnifatı",
+      "c": "Birja hərraclarının təşkili və ticarətə yol verilməsi üçün vahid qaydaların müəyyənləşdirilməsi",
+      "d": "Əmək münasibətlərinin təşkili məqsədilə məşğulluq strukturlarının koordinasiyası"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 67,
+    "question_text": "Birja ticarətində nümunəvi müqavilə paketləri hansı məqsədlə hazırlanır?",
+    "options": {
+      "a": "Müəssisələrin maliyyə risklərini azaltmaq üçün dövlət zəmanətlərinin tərtibinə yardım etmək",
+      "b": "Satıcı və alıcıların hüquqi məsuliyyətlərini azaldan yeni vergi mexanizmlərini tətbiq etmək",
+      "c": "Beynəlxalq ticarət münasibətlərini uyğunlaşdırmaq və gömrük rüsumlarını tənzimləmək",
+      "d": "Alqı-satqı prosesinin sadələşdirilməsi üçün standart müqavilə şərtlərini vahidləşdirmək"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 68,
+    "question_text": "Real əmtəə üzrə sövdələşmələrin xüsusiyyəti nədir?",
+    "options": {
+      "a": "Əmtəə bazarda mövcud olmasa da, hüquqi təminat müqavilələri əsasında ticarət edilir",
+      "b": "Əmtəə satıcının əlində real şəkildə mövcud olmalı və kontraktda göstərilən müddətdə təqdim edilməlidir",
+      "c": "Əmtəənin fiziki hərəkəti olmadan yalnız maliyyə alətlərinin mübadiləsi həyata keçirilir",
+      "d": "Alıcı və satıcı qiymət dəyişmələrinə uyğun olaraq müqavilədən sərbəst imtina edə bilir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 69,
+    "question_text": "Fyuçers sövdələşmələri hansı xüsusiyyətlə xarakterizə olunur?",
+    "options": {
+      "a": "Mövcud anbar ehtiyatları üzrə mülkiyyət hüququnun dərhal alıcıya keçməsi",
+      "b": "Alıcının əmtəəni yalnız daxili bazarda satmaq öhdəliyini qəbul etməsi",
+      "c": "Əmtəənin dəyərinin yalnız müqavilə bitdikdən sonra dövlət tərəfindən müəyyən edilməsi",
+      "d": "Gələcək dövr üçən mövcud olmayan əmtəələrə dair hüquqların alqı-satqısı və qiymət dəyişmələrindən qorunma məqsədi"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 70,
+    "question_text": "Fyuçers birja ticarətinin iqtisadiyyatda rolu nədən ibarətdir?",
+    "options": {
+      "a": "Sənaye istehsalının idarə edilməsini hüquqi cəhətdən vahid sistemə salmaq",
+      "b": "Ticarət müəssisələrinin vergi öhdəliklərini minimuma endirmək və dövlət büdcəsini artırmaq",
+      "c": "Dünya bazarında dinamik maliyyə əməliyyatlarının həyata keçirilməsi və qiymət dəyişməsi risklərinin azaldılması",
+      "d": "Əməyi tələb edən sahələrdə işçi qüvvəsinin səmərəliliyini artırmaq üçün monitorinq aparmaq"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 71,
+    "question_text": "Opsion sövdələşməsinin mahiyyəti nədir?",
+    "options": {
+      "a": "Satıcı və alıcının öhdəliklərinin qanunvericiliklə məcburi şəkildə müəyyənləşdirilməsi",
+      "b": "Müəyyən müddətdə öhdəliyi yerinə yetirmək və ya ondən imtina etmək hüququnun mükafat qarşılığında verilməsi",
+      "c": "Əmtəənin yalnız müəyyən kateqoriyada olan alıcılara satılması üçün hüquqi məhdudiyyətlərin tətbiqi",
+      "d": "Bazarda qiymət sabitliyi təmin edildikdə müqavilənin icrasının avtomatik ləğv edilməsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 72,
+    "question_text": "On-kol sövdələşməsinin əsas xüsusiyyəti nədir?",
+    "options": {
+      "a": "Alıcı və satıcı arasında qiymətin yalnız müqavilənin sonunda müəyyən edilməsi",
+      "b": "Müqavilə imzalandıqdan sonra göndəriş dövrünün istənilən anında qiymətin müəyyənləşdirilməsi hüququnun verilməsi",
+      "c": "Əmtəənin yalnız əvvəlcədən müəyyən olunmuş anbarlarda saxlanılması şərti",
+      "d": "Satıcının qiyməti qanunla müəyyən edilmiş intervalda dəyişdirməsi öhdəliyi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 73,
+    "question_text": "Birja qiyməti necə formalaşır?",
+    "options": {
+      "a": "Dövlət tənzimləməsi ilə əmtəə və xidmətlərin maksimum qiymətinin müəyyən edilməsi yolu ilə",
+      "b": "Müştərilərin tələbat və təkliflərinin cəminə uyğun olaraq bazar iştirakçıları tərəfindən sərbəst təyin olunan standart qiymətlərlə",
+      "c": "Fyuçers birja qiymətinin bazisdən əlavə və güzəştlərlə formalaşması, bazis adətən birja qiymətinin 3%-dən artıq olmur",
+      "d": "İstehsal xərcləri, daşınma və saxlanma qiymətlərinin cəmi əsasında tənzimlənir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 74,
+    "question_text": "Qiymətin kotirovka edilməsi nəyi ifadə edir?",
+    "options": {
+      "a": "Dövlət tərəfindən ticarət subyektlərinə müəyyən edilən minimum satış qiymətləri",
+      "b": "Alıcı və satıcıların aralarında sərbəst müqavilə bağlaması ilə malların bazar dəyərinin dəyişdirilməsi",
+      "c": "Satıcının qiyməti və alıcının qiyməti cədvəl halında müəyyən edilərək əmtəə və qiymətli kağızların öhdəliklərinin qiymətləndirilməsi",
+      "d": "Birja komitəsinin ticarət dövrü başa çatdıqdan sonra qiymətləri təsdiq etməsi"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 75,
+    "question_text": "Dəllalın (maklor) funksiyası nədir?",
+    "options": {
+      "a": "Əmtəə və xidmətlərin istehsal prosesini idarə etmək və müəssisələr arasında koordinasiya aparmaq",
+      "b": "Birjada yeri olan müştərilərin tapşırığı və hesabına sövdələşmələr aparan hüquqi şəxs, müəyyən birja əməliyyatlarında ixtisaslaşır",
+      "c": "Maliyyə institutlarının pul resurslarını idarə edərək bazarda qiymətlərin stabilliyini təmin etmək",
+      "d": "Dövlət tərəfindən müəyyən edilmiş bazar normativlərini həyata keçirmək və nəzarət etmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 76,
+    "question_text": "Brokerin rolu nədir?",
+    "options": {
+      "a": "Fyuçers qiymətlərinin dəyişməsini proqnozlaşdıraraq dövlətin iqtisadi siyasətinə məlumat verir",
+      "b": "Birja iştirakçılarının müqavilələrinə hüquqi nəzarət edən dövlət orqanıdır",
+      "c": "Əmtəənin istehsal qiymətini təyin edən və bazar iştirakçılarına məsləhət verən qurum",
+      "d": "Müştərilər arasında sövdələşmələrin aparılmasına kömək edən vasitəçi, əlavə xidmətlər də təqdim edə bilər"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 77,
+    "question_text": "Brokerlər müştərilərə hansı əlavə xidmətləri göstərə bilərlər?",
+    "options": {
+      "a": "Dövlət tələblərinə uyğun sertifikatların verilməsi və gömrük prosedurlarının həyata keçirilməsi",
+      "b": "İstehsal müəssisələrinin daxili audit və hesabatlarının hazırlanması",
+      "c": "Qiymətli kağızların mülkiyyət hüququnun dövlət qeydiyyatı",
+      "d": "Bazarın öyrənilməsi, reklam və kredit təminatı göstərilməsi"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 78,
+    "question_text": "Dillerin əsas qazancı necə əldə olunur?",
+    "options": {
+      "a": "Müştərilərdən alınan komissiya haqqı və birjanın dövlət ödəmələri",
+      "b": "Brokerlər tərəfindən təqdim edilən xidmət haqqının müəyyən faizini almaq",
+      "c": "Əmtəəni alıb satdığı qiymətlər arasındakı fərq hesabına əldə edilir",
+      "d": "Dövlət tərəfindən verilmiş lisenziyalar və vergi güzəştləri əsasında"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 79,
+    "question_text": "Diller kimdir?",
+    "options": {
+      "a": "Müştərilərin tapşırığı ilə onların hesabına əməliyyat aparan hüquqi şəxs",
+      "b": "Öz adından və hesabına əmtəənin alqı-satqısı ilə məşğul olan şəxs və ya firmanın ümumiləşdirilmiş məfhumudur",
+      "c": "Dövlət orqanları ilə birgə bazar qiymətlərinin tənzimlənməsində iştirak edən şəxs",
+      "d": "Birja müqavilələrinin nümunəvi şərtlərini hazırlayan ekspert"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 80,
+    "question_text": "Valyuta birjalarının rolu nədir?",
+    "options": {
+      "a": "Fyuçers qiymətlərinin tənzimlənməsi və real əmtəə ilə müqayisə aparılması",
+      "b": "Əmtəə mübadiləsinin yalnız daxili bazarda aparılması və dövlət nəzarətinin təmin edilməsi",
+      "c": "Dövlət və beynəlxalq bazarlarda valyutaların alqı-satqısını həyata keçirmək və likvidliyi təmin etmək",
+      "d": "Brokerlərin fəaliyyətinə hüquqi dəstək vermək və müqavilələrin standartlaşdırılması"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 81,
+    "question_text": "Mülkiyyətin əsas məğzi nəyi təşkil edir?",
+    "options": {
+      "a": "Mülkiyyətin yalnız sahibkarın şəxsi gəliri üçün istifadəsi",
+      "b": "Mənimsəmə mülkiyyət obyektinin subyekt tərəfindən iqtisadi, zorakılıq və hüquqi yollarla digər subyektlərdən özəlləşdirilməsidir",
+      "c": "Mülkiyyətin yalnız dövlət tərəfindən idarə olunması və nəzarəti",
+      "d": "Mülkiyyətin istehsal vasitələrindən ayrı olaraq, yalnız istehlaka yönəldilməsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 82,
+    "question_text": "Mənimsəmə kateqoriyasını araşdırarkən hansı aktlar göstərilir?",
+    "options": {
+      "a": "Yalnız hüquqi sənədlərin və müqavilələrin imzalanması",
+      "b": "Mənimsəmənin yalnız zorakılıq üsulları ilə həyata keçirilməsi",
+      "c": "İstehlakçının məhsulu yalnız şəxsi istifadəsi üçün əldə etməsi",
+      "d": "Əmək vasitəsi ilə tədavül prosesində icra edilən akt və istehsal anı kimi mənimsəmə növləri"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 83,
+    "question_text": "Mülkiyyətin tam və qismən formaları necə fərqlənir?",
+    "options": {
+      "a": "Hər iki halda sahibkar yalnız gəlir əldə edir və sərəncam vermir",
+      "b": "Qismən mülkiyyət yalnız dövlət nəzarətində olur, tam mülkiyyət isə fərdi subyektlərdədir",
+      "c": "Mənimsəmə və özgəninkiləşmənin tam forması mülkiyyətdir, sahibliyi və istifadə etmə isə qismən mənimsəməyə aiddir",
+      "d": "Tam və qismən mülkiyyət yalnız əmtəə mübadiləsi zamanı fərqlənir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 84,
+    "question_text": "Sahiblik nəyi ifadə edir?",
+    "options": {
+      "a": "İstehsal vasitələrinin qanuni istifadəsini və bütün gəlirin sahibinə verilməsini",
+      "b": "Qeyri-tam, qismən mənimsəmə; istehsal vasitələrinin nümayəndəsi və mülkiyyətçinin müəyyən etdiyi şərtlər daxilində fəaliyyət göstərən mülkiyyət forması",
+      "c": "Yalnız əmtəə mübadiləsi və bazar qiymətinin təyini",
+      "d": "Mülkiyyətin yalnız dövlət tərəfindən idarə olunması"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 85,
+    "question_text": "İstifadə etmənin əhəmiyyəti nədir?",
+    "options": {
+      "a": "Mülkiyyətin tam mənimsənilməsini təmin etmək",
+      "b": "Sahibkarın gəlirini maksimum artırmaq üçün istehlakçını məcbur etmək",
+      "c": "Sabitliyi təmin etmək və mülkiyyətin realizə olunmuş formasını göstərmək",
+      "d": "Yalnız qanuni müqavilə şərtlərinə uyğun istehsal etmək"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 86,
+    "question_text": "Mülkiyyət kateqoriyası çərçivəsində mənimsəmə hansı yollarla baş verir?",
+    "options": {
+      "a": "Yalnız əmək vasitəsilə və ya bazar müqavilələri ilə",
+      "b": "Dövlət tərəfindən yalnız icazə ilə və yalnız sahibkar maraqlarına görə",
+      "c": "İqtisadi, zorakılıq və hüquqi yollarla subyektlərdən digər subyektlərə keçmə",
+      "d": "Yalnız bazarda sərbəst ticarət yolu ilə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 87,
+    "question_text": "Mülkiyyətin idarə olunmasında hansı aspektlər birgə nəzərə alınmalıdır?",
+    "options": {
+      "a": "Mənimsəmə, sahibliyi, istifadə etmə və sərəncam vermək prinsipləri",
+      "b": "Sahibkarın şəxsi gəliri və bazar rəqabəti",
+      "c": "Yalnız əmtəənin bazar qiyməti və istehsal xərcləri",
+      "d": "İstehsalın texniki prosedurları və işçi qüvvəsi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 88,
+    "question_text": "Mülkiyyətin əsas elementləri hansılardır?",
+    "options": {
+      "a": "Sahibkarın şəxsi sərəncamı və dövlət nəzarəti",
+      "b": "İstehlakçı tələbatı, bazar qiyməti və müqavilə hüququ",
+      "c": "Sahiblik, istifadə etmə və sərancamvermə",
+      "d": "Əmtəə mübadiləsi, istehsal və xidmət sahələri"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 89,
+    "question_text": "Mülkiyyətin səlahiyyət üçlüyü hansılardır?",
+    "options": {
+      "a": "İstehsal, satış və xidmət",
+      "b": "Sahibkar, dövlət və istehlakçı",
+      "c": "Sahiblik, idarəetmə və sərancamvermə",
+      "d": "İstifadə etmə, mübadilə və qiymətləndirmə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 90,
+    "question_text": "Əgər sahibliyin mülkiyyət formasıdırsa, istifadə etmə necə qiymətləndirilir?",
+    "options": {
+      "a": "İstifadə etmə mülkiyyətin tam formasıdır",
+      "b": "İstifadə etmə sərancamvermə ilə heç bir əlaqəsi yoxdur",
+      "c": "İstifadə etmə yalnız bazar müqavilələri ilə həyata keçirilir",
+      "d": "İstifadə etmə sahibliyin funksiyası kimi qiymətləndirilir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 91,
+    "question_text": "Mülkiyyətin tamlığı nə ilə bağlıdır?",
+    "options": {
+      "a": "Sahibkarın gəlir imkanları və bazar mövqeyi ilə",
+      "b": "İstehsal vasitələrinin sərbəst dövriyyəsi ilə",
+      "c": "Sahiblik, istifadə etmə və sərancamvermə elementlərinin birlikdə olması ilə",
+      "d": "Mülkiyyətin yalnız dövlət tərəfindən tənzimlənməsi ilə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 92,
+    "question_text": "\"İqtisadi institutlar\" anlayışı elmi ədəbiyyata kim tərəfindən daxil edilib?",
+    "options": {
+      "a": "Klassik iqtisadçıların əsərləri",
+      "b": "Dövlət iqtisadiyyatının idarəetmə prinsipləri",
+      "c": "İqtisadi nəzəriyyənin institusional-sosioloji cərəyanı",
+      "d": "Korporativ idarəetmə sistemləri"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 93,
+    "question_text": "İnstitusionalizmin banilərindən kimlər hesab olunur?",
+    "options": {
+      "a": "Adam Smit və Karl Marks",
+      "b": "Torsteyn Veblen, Uesli Mitçell, Con Helbreyt və Yan Tin Bergen",
+      "c": "Con Keynes və Milton Fridman",
+      "d": "Aristotel və Ksenoft"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 94,
+    "question_text": "İnstitutlar insanlar tərəfindən necə yaradılır?",
+    "options": {
+      "a": "Yalnız qanun və dövlət aktları ilə",
+      "b": "Formal və qeyri-formal qaydaların məcmusu şəklində",
+      "c": "Təkcə iqtisadi qərarların nəticəsi olaraq",
+      "d": "Bazar mexanizminin təbii inkişafı ilə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 95,
+    "question_text": "Formal institutlara aşağıdakılardan hansı aiddir?",
+    "options": {
+      "a": "Ənənələr və adətlər",
+      "b": "Əxlaq qaydaları",
+      "c": "Konstitusiya, qanunvericilik və mülkiyyət hüququ",
+      "d": "Sosial münasibətlər"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 96,
+    "question_text": "Qeyri-formal institutlara misal hansıdır?",
+    "options": {
+      "a": "Dövlət siyasəti",
+      "b": "Mülkiyyət hüququ",
+      "c": "Ənənələr, adətlər və əxlaq qaydaları",
+      "d": "Birja qiymətləri"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 97,
+    "question_text": "İnstitutların iqtisadiyyatda əsas funksiyası nədir?",
+    "options": {
+      "a": "Yalnız dövlət gəlirlərini artırmaq",
+      "b": "Qeyri-müəyyənliyi azaltmaq və insanların qarşılıqlı münasibətlərini təşkil etmək",
+      "c": "Sahibkarların rəqabət qabiliyyətini artırmaq",
+      "d": "Bazar qiymətlərini sabitləşdirmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 98,
+    "question_text": "Son 20 ildə institutların müasir nəzəriyyəsi hansı mərhələdədir?",
+    "options": {
+      "a": "Rüşeym halındadır",
+      "b": "Tam inkişaf etmiş və sistemləşdirilmiş",
+      "c": "Tamamilə unudulmuş və tətbiqsiz",
+      "d": "Yalnız dövlət idarəçiliyində işlədilir"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 99,
+    "question_text": "Duqlas Norş kimdir?",
+    "options": {
+      "a": "Klassik iqtisadçı və liberal iqtisadiyyatın banisi",
+      "b": "Yeni institusional iqtisadiyyatın pionerlərindən biri, 1993-cü ildə Nobel mükafatı laureatı",
+      "c": "Mikroiqtisadiyyatın yaradıcısı",
+      "d": "Dövlət iqtisadiyyatının rəhbəri"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 100,
+    "question_text": "İnstitutlar insan davranışında nəyi müəyyənləşdirir və məhdudlaşdırır?",
+    "options": {
+      "a": "Yalnız şəxsi gəlirin paylanmasını",
+      "b": "Dövlət büdcəsinin sərf edilməsini",
+      "c": "Alternativlər dəstini",
+      "d": "Bazar qiymətlərini"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 101,
+    "question_text": "İnstitutlar insanların qarşılıqlı münasibətlərinə necə təsir edir?",
+    "options": {
+      "a": "Yalnız iqtisadi fəaliyyətlə məhdudlaşır",
+      "b": "Nizam vermək üçün yaradılmış məhdudiyyətlərin bütün formalarını birləşdirir",
+      "c": "Maliyyə resurslarının idarə edilməsini tənzimləyir",
+      "d": "Dövlətin vergi siyasətini müəyyənləşdirir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 102,
+    "question_text": "Formal institutlar nədir?",
+    "options": {
+      "a": "Hamı tərəfindən qəbul edilmiş adətlər və davranışlar",
+      "b": "İnsanlar tərəfindən düşünülmüş və yazılı qaydalar",
+      "c": "Təbii bazar mexanizmi",
+      "d": "İqtisadi fəlsəfi nəzəriyyələr"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 103,
+    "question_text": "Qeyri-formal institutlar hansı xarakter daşıyır?",
+    "options": {
+      "a": "Dövlət qanunvericiliyinə əsaslanır",
+      "b": "Hamı tərəfindən qəbul edilmiş davranışlar, adətlər və ənənələr",
+      "c": "Maliyyə hesabatı və ticarət qaydaları ilə müəyyən olunur",
+      "d": "Sahibkarın gəlirini qorumaq məqsədilə yaradılır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 104,
+    "question_text": "Qeyri-formal institutlar necə yarana bilər?",
+    "options": {
+      "a": "Yalnız dövlət aktları nəticəsində",
+      "b": "Bazar iqtisadiyyatının rəsmi qərarları ilə",
+      "c": "Şüurlu insan düşüncəsi nəticəsində və ya fikri inkişaf prosesində",
+      "d": "Sahibkarın şəxsi maraqları əsasında"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 105,
+    "question_text": "Formal institutlar bazar iqtisadiyyatında nə üçün yaradıla bilər?",
+    "options": {
+      "a": "Yalnız məhsul istehsalının təşkili üçün",
+      "b": "Institusional dəyişikliklərə nəzarət edənlərin maraqlarına xidmət etmək üçün",
+      "c": "İstehsal vasitələrinin səmərəliliyini artırmaq üçün",
+      "d": "Maliyyə bazarlarının sabitliyini qorumaq üçün"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 106,
+    "question_text": "İnstitutlarla istehsalın səmərəliliyi arasındakı əlaqəni başa düşmək üçün hansı konsepsiya mövcuddur?",
+    "options": {
+      "a": "Makroiqtisadiyyat nəzəriyyəsi",
+      "b": "Əmək məhsuldarlığı nəzəriyyəsi",
+      "c": "Transaksion xərclər konsepsiyası",
+      "d": "Bazar tənzimləmə mexanizmi"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 107,
+    "question_text": "\"Transaksion xərclər\" məfhumunu kim elmi dövriyyəyə daxil edib?",
+    "options": {
+      "a": "R. Kouz",
+      "b": "Torsteyn Veblen",
+      "c": "Adam Smit",
+      "d": "Duqlas Norş"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 108,
+    "question_text": "Transaksion xərclər hansı fəaliyyətlə birbaşa əlaqəli deyil?",
+    "options": {
+      "a": "İstehsalın özü ilə",
+      "b": "Qiymətlər və müqavilələr",
+      "c": "Tərəfdaşlar haqqında informasiya axtarışı",
+      "d": "Dövlət vergi siyasətinin tənzimlənməsi"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 109,
+    "question_text": "Transaksion xərclər hansı proseslərlə bağlıdır?",
+    "options": {
+      "a": "Yalnız məhsul istehsalı",
+      "b": "Müqavilələrin bağlanması, onların icrası və nəzarət, qiymətlərin müəyyənləşdirilməsi və tərəfdaşlarla əlaqə",
+      "c": "Dövlət büdcəsinin formalaşdırılması",
+      "d": "İstehlakçı tələbatının öyrənilməsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 110,
+    "question_text": "Dövlətsizləşdirmənin əsas məqsədi nədir?",
+    "options": {
+      "a": "Dövlətin vergi siyasətini gücləndirmək",
+      "b": "Maliyyə institutlarını mərkəzləşdirmək",
+      "c": "Dövlətin iqtisadiyyatda hədsiz rolunu aradan qaldırmaq",
+      "d": "İstehsalın miqyasını kiçiltmək"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 111,
+    "question_text": "Dövlətsizləşdirmə dövlətin hansı funksiyalarını əvəz edir?",
+    "options": {
+      "a": "Yalnız maliyyə nəzarətini",
+      "b": "Dövlət büdcəsinin formalaşmasını",
+      "c": "Təsərrüfat idarəçiliyinin əksər vəzifələrini müəssisələrə vermək",
+      "d": "Sosial təminat sistemini"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 112,
+    "question_text": "Dövlətsizləşdirmə zamanı şaquli təsərrüfat əlaqələri necə dəyişir?",
+    "options": {
+      "a": "Daha da şaxələnir",
+      "b": "Üfüqlərlə əvəz olunur",
+      "c": "Tamamilə ləğv olunur",
+      "d": "Yalnız dövlət tərəfindən tənzimlənir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 113,
+    "question_text": "Dövlətsizləşdirilmə nəticəsində müasir istehsal necə inkişaf edir?",
+    "options": {
+      "a": "Dövlət nəzarəti olmadan heç inkişaf etmir",
+      "b": "Yalnız dövlət subsidiyaları ilə inkişaf edir",
+      "c": "Müəyyən hədlər daxilində müvəffəqiyyətli inkişaf edə bilər",
+      "d": "İctimai istehsalın səmərəliliyini artırmadan inkişaf edir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 114,
+    "question_text": "Dövlətsizləşdirmə hansı xarakter daşıyır?",
+    "options": {
+      "a": "Yalnız milli iqtisadiyyata xasdır",
+      "b": "Xətti, ümumi dünya xarakteri daşıyır",
+      "c": "Yalnız inkişaf etməkdə olan ölkələrdə tətbiq olunur",
+      "d": "Qeyri-sabit və fərdi xarakterlidir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 115,
+    "question_text": "Mənimsəmə prosesinin dövlətsizləşdirilməsi nəyi ifadə edir?",
+    "options": {
+      "a": "Dövlətin mənimsəmə hüququnu artırmaq",
+      "b": "Hər bir işçinin və əmək kollektivi iştirakçısı kimi mənimsəməsinin tanınması",
+      "c": "Müəssisələrin inhisarçı statusunu qorumaq",
+      "d": "Sahibkarın fəaliyyətini məhdudlaşdırmaq"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 116,
+    "question_text": "Dövlətsizləşdirmənin digər istiqaməti nədir?",
+    "options": {
+      "a": "Yalnız dövlətin sahibkarlığa müdaxiləsini artırmaq",
+      "b": "Dövlət büdcəsinin səmərəliliyini məhdudlaşdırmaq",
+      "c": "Əmək kollektivi funksiyalarını aradan qaldırmaq",
+      "d": "Müxtəlif təsərrüfat formalarına qanun çərçivəsində eyni dərəcədə sərbəstlik vermək"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 117,
+    "question_text": "Dövlətsizləşdirmə zamanı üfüqi əlaqələr hansı sahədə rol oynayır?",
+    "options": {
+      "a": "Maliyyə bazarlarda",
+      "b": "Dövlət büdcəsinin formalaşmasında",
+      "c": "Sahibkarlıq fəaliyyətinin yeni formalarının yaradılmasında",
+      "d": "Sosial təminat sahəsində"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 118,
+    "question_text": "Dövlətsizləşdirmənin bazar iqtisadiyyatına təsiri necədir?",
+    "options": {
+      "a": "Tələb və təklifi azaldır",
+      "b": "Dövlət nəzarətini gücləndirir",
+      "c": "İstehsalın həcmini məhdudlaşdırır",
+      "d": "Rəqabəti və sahibkarlığın inkişafını təşviq edir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 119,
+    "question_text": "Dövlətsizləşdirmə ilə hansı proses sıx əlaqəlidir?",
+    "options": {
+      "a": "Dövlət tənzimləmə siyasəti",
+      "b": "Özəlləşdirmə",
+      "c": "Bazar qiymətlərinin sabitliyi",
+      "d": "Maliyyə institutlarının mərkəzləşdirilməsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 120,
+    "question_text": "Özəlləşdirmənin mahiyyəti nədir?",
+    "options": {
+      "a": "Dövlət mülkiyyətinin milli büdcəyə daxil edilməsi",
+      "b": "Dövlət mülkiyyətinin yalnız şirkətlərə verilməsi",
+      "c": "Mülkiyyətin ayrı-ayrı vətəndaşların və hüquqi şəxslərin mülkiyyətinə çevrilməsi",
+      "d": "Dövlət mülkiyyətinin tam olaraq saxlanılması"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 121,
+    "question_text": "Özəlləşdirmə dövlət mülkiyyətinin hansı istiqamətinə aiddir?",
+    "options": {
+      "a": "Dövlətsizləşdirmə istiqamətlərindən birinə",
+      "b": "Dövlət borcunun azaldılmasına",
+      "c": "Dövlət sərmayələrinin artırılmasına",
+      "d": "Dövlət büdcəsinin genişləndirilməsinə"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 122,
+    "question_text": "Özəlləşdirmə və dövlətsizləşdirmə arasındakı əsas fərq nədir?",
+    "options": {
+      "a": "Özəlləşdirmə yalnız vergi siyasətinə təsir edir",
+      "b": "Dövlətsizləşdirmə yalnız mənzil fonduna aiddir",
+      "c": "Özəlləşdirmə mülkiyyət növünü dəyişir, dövlətsizləşdirmə iqtisadiyyatın dövlətdən asılılığını azaldır",
+      "d": "Dövlətsizləşdirmə yalnız sənaye sahələrinə təsir edir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 123,
+    "question_text": "Özəlləşdirmənin elmi iqtisadi anlayışı nəyi ifadə edir?",
+    "options": {
+      "a": "Dövlət mülkiyyətinin yalnız mərkəzləşdirilməsi",
+      "b": "Dövlət mülkiyyətinin büdcəyə yönəldilməsi",
+      "c": "Dövlət mülkiyyətinin xüsusi və digər mülkiyyət formalarına çevrilməsi",
+      "d": "Dövlət mülkiyyətinin qismən saxlanması"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 124,
+    "question_text": "Özəlləşdirmə hansı ölkələrdə zəif təzahür edir?",
+    "options": {
+      "a": "Yalnız inkişaf etməkdə olan ölkələr",
+      "b": "ABŞ, AFR, Yaponiya",
+      "c": "Rusiya və Çin",
+      "d": "Avropa Birliyi ölkələri"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 125,
+    "question_text": "Özəlləşdirmə hansı dövrlərdə və ölkələrdə fərqli xüsusiyyətlərə malikdir?",
+    "options": {
+      "a": "Yalnız 21-ci əsrdə və bütün ölkələrdə",
+      "b": "Müxtəlif dövrlərdə və müxtəlif ölkələrdə",
+      "c": "Keçid mərhələli iqtisadi sistemlərdə və transformasiya şəraitində formalaşan sahələrdə",
+      "d": "İnkişaf etmiş sənaye ölkələrində və yüksək sənayeləşmə səviyyəsinə malik regionlarda"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 126,
+    "question_text": "Özəlləşdirmə bazar iqtisadiyyatına hansı halda fərqlənir?",
+    "options": {
+      "a": "Dövlət siyasəti ilə tam uyğun olduqda",
+      "b": "Dövlət mülkiyyətinin tam qorunduğu hallarda",
+      "c": "Yalnız inkişaf etmiş ölkələrdə",
+      "d": "İnzibati amirlik sistemindən bazar iqtisadiyyatına keçən ölkələrdə"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 127,
+    "question_text": "Özəlləşdirmənin miqyası nə ilə bağlıdır?",
+    "options": {
+      "a": "Dövlət büdcəsinin həcmi ilə",
+      "b": "Maliyyə bazarlarının inkişafı ilə",
+      "c": "Əvvəlki dövrdə milliləşdirmə metodunun geniş tətbiqi ilə",
+      "d": "Dövlətin tənzimləmə siyasəti ilə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 128,
+    "question_text": "Bazar mexanizmi nədir?",
+    "options": {
+      "a": "Tamamilə dövlət tərəfindən tənzimlənən sistem",
+      "b": "Fərdi istehsalçıların qiymətləri təyin etdiyi mexanizm",
+      "c": "Köklənmə və özünü tənzimləmə mexanizmi",
+      "d": "Yalnız əmtəə istehsalını nizamlayan sistem"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 129,
+    "question_text": "Bazar mexanizmi niyə təkmil sayılmır?",
+    "options": {
+      "a": "Çünki yalnız istehsalçıların gəlirini nəzərə alır",
+      "b": "Çünki cəmiyyətin bəzi təbəqələrinin təlabatlarını nəzərə almır",
+      "c": "Çünki qiymətləri daim sabit saxlayır",
+      "d": "Çünki yalnız dövlətin maraqlarına xidmət edir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 130,
+    "question_text": "Dövlət bazara necə müdaxilə edə bilər?",
+    "options": {
+      "a": "İstehsal həcminin artırılması və təsərrüfat proseslərinə istiqamət verilməsi üsulu ilə",
+      "b": "Vergi siyasətinin tətbiqi və tənzimləmə mexanizmlərinin formalaşdırılması vasitəsi ilə",
+      "c": "Qiymətin əmələ gəlməsinə qarışmaqla",
+      "d": "Yalnız idxal-ixrac məhdudiyyətləri ilə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 131,
+    "question_text": "Bazarın qiymətlənmə mexanizmi kimin xeyrinə fəaliyyət göstərir?",
+    "options": {
+      "a": "Dövlət məmurları və biznesmenlər",
+      "b": "Ödəmə imkanı olan əhali, yəni cəmiyyətin gəliri yüksək təbəqələri",
+      "c": "Sadəcə uşaq və yaşlı əhali",
+      "d": "Bütün təbəqələr bərabər şəkildə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 132,
+    "question_text": "Dövlətin maksimal qiymət (tavan qiymət) müəyyən etməsinin məqsədi nədir?",
+    "options": {
+      "a": "Qiymətləri bazar tarazlığından yuxarı çəkmək",
+      "b": "İstehsalçıların mənfəətini artırmaq",
+      "c": "Gəliri aşağı olan şəxslərin ilkin təlabat nemətləri ilə təmin edilməsi",
+      "d": "Xarici bazarları qorumaq"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 133,
+    "question_text": "Tavan qiymət bazar tarazlığı qiymətindən necə olmalıdır?",
+    "options": {
+      "a": "Daha yüksək",
+      "b": "Daha aşağı",
+      "c": "Tam bərabər",
+      "d": "Vaxtdan asılı olaraq dəyişir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 134,
+    "question_text": "Qiymətlərin azaldılması siyasətinin məqsədi nədir?",
+    "options": {
+      "a": "İstehsalın xərclərini artırmaq",
+      "b": "Dövlət büdcəsini artırmaq",
+      "c": "Gəliri aşağı olan şəxslərin istehlak səviyyəsini yüksəltmək",
+      "d": "Bazar iştirakçılarının mənfəətini qorumaq"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 135,
+    "question_text": "Hansı sosial qrupların təlabatları bazar mexanizmi tərəfindən çox vaxt nəzərə alınmır?",
+    "options": {
+      "a": "Biznes sahibləri və sahibkarlar",
+      "b": "Uşaqlar, qocalar, əlillər və işsizlər",
+      "c": "Dövlət məmurları",
+      "d": "İxracatçı şirkətlər"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 136,
+    "question_text": "Sovet hakimiyyəti dövründə qiymət siyasətinin məqsədi nə idi?",
+    "options": {
+      "a": "Qiymətləri sərbəst buraxmaq",
+      "b": "Xarici ticarəti təşviq etmək",
+      "c": "Bazar iştirakçılarını mənfəət əldə etməyə təşviq etmək",
+      "d": "Gəliri aşağı olan şəxslərin tələbatını təmin etmək"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 137,
+    "question_text": "Bazar mexanizminin tənzimlənməsi niyə vacibdir?",
+    "options": {
+      "a": "Çünki yalnız istehsalçılar maraqlıdır",
+      "b": "Çünki cəmiyyətin müxtəlif təbəqələrinin tələbatını təmin etmək lazımdır",
+      "c": "Çünki qiymətləri sabit saxlamaq lazımdır",
+      "d": "Çünki yalnız dövlət büdcəsinə təsir edir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 138,
+    "question_text": "Qiymətlər aşağı düşəndə istehlakçı və istehsalçı necə davranır?",
+    "options": {
+      "a": "İstehsalçılar istehsalı artırır, istehlakçılar məhsul almaz",
+      "b": "İstehlakçılar daha çox məhsul almağa çalışır, istehsalçılar istehsalı azaldır",
+      "c": "Hər ikisi istehsalı artırır",
+      "d": "Hər ikisi istehsalı azaldır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 139,
+    "question_text": "Qiymət siyasəti hansı problemi həll etməyə çalışır?",
+    "options": {
+      "a": "İstehsalçıların mənfəətini artırmaq",
+      "b": "Yalnız idxal məhsullarını təşviq etmək",
+      "c": "Kəsrlə istehsal və məhsul qıtlığını aradan qaldırmaq",
+      "d": "Qiymətləri bazar tarazlığından yüksək saxlamaq"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 140,
+    "question_text": "Minimum yol verilən qiymət hansı məqsədi güdür?",
+    "options": {
+      "a": "İstehlakçının məhsul almasını məhdudlaşdırmaq",
+      "b": "İstehsalçını dəstəkləmək, xüsusilə kənd təsərrüfatı məhsulları üzrə",
+      "c": "Qiymətləri bazar tarazlığından aşağı salmaq",
+      "d": "Dövlət büdcəsini artırmaq"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 141,
+    "question_text": "Dövlətin kənd təsərrüfatı məhsullarına verdiyi dəstək nə üçün tətbiq olunur?",
+    "options": {
+      "a": "İstehsalçıları rəqabətdən uzaqlaşdırmaq üçün",
+      "b": "Fermerlərin məsrəflərini ödəmək və müflis olmamasını təmin etmək üçün",
+      "c": "Qiymətləri istehlakçılar üçün artırmaq üçün",
+      "d": "Yalnız idxal məhsullarını təşviq etmək üçün"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 142,
+    "question_text": "Tavan qiymətlərin müəyyənləşdirilməsi siyasətinin məqsədi nədir?",
+    "options": {
+      "a": "Fermerlərin gəlirini azaltmaq",
+      "b": "Qiymətləri bazar tarazlığından aşağı salmaq",
+      "c": "İlk tələbat mallarının istehlakçıya əlçatan olmasını təmin etmək",
+      "d": "Yalnız idxal məhsullarını təşviq etmək"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 143,
+    "question_text": "Subsidiyalar kimlərə verilə bilər?",
+    "options": {
+      "a": "Yalnız istehsalçılara",
+      "b": "İstehlakçılara və təchizatçılara bazarı tənzimləmək üçün",
+      "c": "Yalnız dövlət şirkətlərinə",
+      "d": "Yalnız kənd təsərrüfatı müəssisələrinə"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 144,
+    "question_text": "Subsidiyaların bazara təsiri nədir?",
+    "options": {
+      "a": "Qiymətləri artırır, təklif azaldır",
+      "b": "Yalnız dövlət büdcəsinə təsir edir",
+      "c": "Yalnız istehlakı məhdudlaşdırır",
+      "d": "Bazar tarazlığı və qiymət səviyyəsinə təsir göstərir"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 145,
+    "question_text": "Dövlət vergi siyasətini lüks mallara necə tətbiq edir?",
+    "options": {
+      "a": "Vergini azaldaraq istehlakı artırır",
+      "b": "Yüksək vergi qoyaraq istehsal və istehlakı məhdudlaşdırır",
+      "c": "Qiymətləri sabit saxlayır",
+      "d": "İstehsalçıları subsidiyalaşdırır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 146,
+    "question_text": "Məqsədli qiymət siyasəti bazarda hansı tarazlığı təmin edir?",
+    "options": {
+      "a": "İstehsalçıların maksimum mənfəətini",
+      "b": "Yalnız idxal mallarının bazar payını",
+      "c": "İlk tələbat əmtəələrinin istehlakçıya əlçatan olmasını",
+      "d": "Dövlət büdcəsinin artmasını"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 147,
+    "question_text": "Sahibkarlıq nə məqsədlə həyata keçirilir?",
+    "options": {
+      "a": "Gəlir əldə etmək və yenilik, risk, israfçılıqdan istifadə etmək üçün",
+      "b": "Dövlət tapşırıqlarını yerinə yetirmək üçün",
+      "c": "Yalnız əmlakı qorumaq üçün",
+      "d": "Məcburi sosial layihələri icra etmək üçün"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 148,
+    "question_text": "Sahibkarlığın dar mənası nəyi ifadə edir?",
+    "options": {
+      "a": "İstehsal vasitələrinin mühafizəsi",
+      "b": "Risk, məşğuliyyət və yenilikçiliklə müşayiət edilən iqtisadi fəaliyyət",
+      "c": "Dövlət müəssisələrində idarəetmə",
+      "d": "Yalnız sərəncamçılıq fəaliyyəti"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 149,
+    "question_text": "Sərəncamçılıq nədir?",
+    "options": {
+      "a": "Sahibkarlığın əsas formasıdır",
+      "b": "Biznes fəaliyyətinin növüdür",
+      "c": "Məsuliyyətlə bağlı olmayan, tapşırıqla həyata keçirilən təsərrüfat fəaliyyəti",
+      "d": "Kommersiya gəlirinin alınması"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 150,
+    "question_text": "Biznes və sahibkarlıq arasında fərq nədir?",
+    "options": {
+      "a": "Sahibkarlıq dövlət tapşırığıdır, biznes isə yox",
+      "b": "Biznes əcnəbi mənşəli, sahibkarlıq isə yerli mənşəlidir",
+      "c": "Biznes yalnız kənd təsərrüfatında olur",
+      "d": "Sahibkarlıq yalnız xidmət sahəsindədir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 151,
+    "question_text": "Kommersiyanın dar mənası nəyi ifadə edir?",
+    "options": {
+      "a": "Biznesin ümumi tərkib hissəsi",
+      "b": "Sahibkarlığın geniş mənası",
+      "c": "Tədavül sahəsində bilavasitə satış və gəlirin əldə olunması",
+      "d": "Dövlət müəssisələrinin idarə edilməsi"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 152,
+    "question_text": "Təsərrüfat prosesində insan fəaliyyəti nə ilə bağlıdır?",
+    "options": {
+      "a": "Yalnız gəlir qazanmaqla",
+      "b": "Yalnız məhsul satışını həyata keçirməklə",
+      "c": "Enerji və resurs sərfi ilə, həyat məsrəflərinin doldurulması ilə",
+      "d": "Yalnız dövlət göstərişi ilə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 153,
+    "question_text": "Kommersiya fəaliyyətinin məqsədi nədir?",
+    "options": {
+      "a": "Yalnız sərəncamçılıq fəaliyyəti göstərmək",
+      "b": "Dövlət müəssisələrini idarə etmək",
+      "c": "Bazar iqtisadiyyatını məhdudlaşdırmaq",
+      "d": "Məhsulun realizə edilməsi və ticarət mənfəətinin əldə olunması"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 154,
+    "question_text": "Məhdud maddi nemətlərin istifadəsi niyə səy tələb edir?",
+    "options": {
+      "a": "Çünki onların qiyməti dəyişkəndir",
+      "b": "Çünki dövlət onlara nəzarət edir",
+      "c": "Çünki onların hasil edilməsi və tələbatların uyğunlaşdırılması üçün insan əlavə resurs və güc sərf etməlidir",
+      "d": "Çünki onların mövcudluğu daim artır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 155,
+    "question_text": "Əmtəənin istehlak dəyəri nəyi ifadə edir?",
+    "options": {
+      "a": "Onun bazar qiymətini",
+      "b": "İnsan tələbatını ödəmə qabiliyyətini",
+      "c": "Əmtəənin mübadilə imkanını",
+      "d": "Yalnız istehsal dəyərini"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 156,
+    "question_text": "Mübadilə dəyəri nəyi göstərir?",
+    "options": {
+      "a": "Əmtəənin keyfiyyət xüsusiyyətləri və istehsal parametrlərini əks etdirir",
+      "b": "İnsan tələbatını ödəmək üçün nəzərdə tutulmuş istehlak dəyərini ifadə edir",
+      "c": "Əmtəənin müəyyən miqdar nisbətlərində digər əmtəələr ilə dəyişdirilə bilmə qabiliyyətini",
+      "d": "İstehsal prosesində əməyə sərf olunan vaxt və resursların göstəricisini göstərir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 157,
+    "question_text": "Natural təsərrüfatda əmək məhsulları kim üçün istehlak dəyərinə malikdir?",
+    "options": {
+      "a": "Başqa ölkələr üçün",
+      "b": "Dövlət üçün",
+      "c": "İstehlakçıların özləri üçün",
+      "d": "Mübadilə üçün"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 158,
+    "question_text": "Əmtəənin istehlak dəyəri necə əldə olunur?",
+    "options": {
+      "a": "İstehsal prosesində",
+      "b": "Dövlət siyasəti ilə",
+      "c": "Ticarət şirkətləri vasitəsilə",
+      "d": "Bilavasitə istehlakçıya mübadilə yolu ilə"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 159,
+    "question_text": "Əmtəənin keyfiyyət baxımından səciyyələndirən xüsusiyyəti hansıdır?",
+    "options": {
+      "a": "Mübadilə dəyəri",
+      "b": "İstehlak dəyəri",
+      "c": "Qiymət siyasəti",
+      "d": "Dövlət tənzimləməsi"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 160,
+    "question_text": "Mübadilə dəyəri nəyi müəyyənləşdirir?",
+    "options": {
+      "a": "Əmtəənin istehsal xərclərini",
+      "b": "Əmtəənin kəmiyyət baxımından digər əmtəələrə nisbətini",
+      "c": "İstehlakçının tələbatını",
+      "d": "Əmtəənin keyfiyyətini"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 161,
+    "question_text": "Dəyər və mübadilə dəyəri arasındakı fərq nədir?",
+    "options": {
+      "a": "Dəyər bazar qiyməti, mübadilə dəyəri istehsal xərcləridir",
+      "b": "Dəyər dövlət tərəfindən müəyyən olunur, mübadilə dəyəri bazar tərəfindən",
+      "c": "Dəyər əmtənin daxili xassəsi, mübadilə dəyəri isə prosesdə zahiri təzahürüdür",
+      "d": "Dəyər fiziki keyfiyyət, mübadilə dəyəri istifadə dəyəridir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 162,
+    "question_text": "Pul nədir?",
+    "options": {
+      "a": "Hər hansı əmtəə və xidmət",
+      "b": "Dövlət tərəfindən verilən kağız",
+      "c": "Əmtəə və xidmətlərin mübadiləsində götürülən xüsusi vasitə",
+      "d": "Yalnız metal və sikkələr"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 163,
+    "question_text": "Keçmişdə pul kimi istifadə olunan əşyalara misal göstərilənlərdən hansıdır?",
+    "options": {
+      "a": "İncə pambıq parça",
+      "b": "Balıq qulağı, fit sümüyü, tuz xərclər",
+      "c": "Kitab və qəzet",
+      "d": "Sənəd və lisenziya"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 164,
+    "question_text": "Pulun müqavilə kimi yanaşma ideyası hansı dövrdə hakim idi?",
+    "options": {
+      "a": "XIX əsrin ortalarında",
+      "b": "XX əsrin əvvəllərində",
+      "c": "XVIII əsrin sonlarına qədər",
+      "d": "XVII əsrin əvvəllərində"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 165,
+    "question_text": "Subyektiv psixoloji yanaşma pulun mahiyyətini necə izah edir?",
+    "options": {
+      "a": "Pulun fiziki xüsusiyyətlərindədir",
+      "b": "İnsanlar arasında razılığın məhsuludur",
+      "c": "Yalnız nəcib metallardan ibarət olmasında",
+      "d": "Dövlət siyasətinin nəticəsində yaranır"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 166,
+    "question_text": "Təkamül konsepsiyasına görə pulun yaranması nəyə əsaslanır?",
+    "options": {
+      "a": "İctimai əmək bölgüsü və mübadilənin inkişafına",
+      "b": "Pulun dövriyyəsinin sürətinə",
+      "c": "Dövlət tərəfindən tənzimlənən qiymətlərə",
+      "d": "Müxtəlif metallardan hazırlanmasına"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 167,
+    "question_text": "Pul nəyi ifadə edən xüsusi növ əmtəədir?",
+    "options": {
+      "a": "Yalnız istehlak dəyərini",
+      "b": "Yalnız mübadilə dəyərini",
+      "c": "Ümumi ekvivalent rolunu oynayan əmtəə",
+      "d": "Məhsulun texnoloji xüsusiyyətlərini"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 168,
+    "question_text": "Müasir iqtisad elmi üçün pulun mahiyyətini hansı aspektdən çıxarmaq səciyyəvidir?",
+    "options": {
+      "a": "Pulun yaranma tarixindən",
+      "b": "Pulun fiziki xüsusiyyətlərindən",
+      "c": "Pulun funksiyalarından",
+      "d": "Pulun tarixi qiymət dəyərindən"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 169,
+    "question_text": "Dəyər ölçüsü funksiyasının əsas məqsədi nədir?",
+    "options": {
+      "a": "Pulun nağd formasını təmin etmək",
+      "b": "Tədiyyə əməliyyatlarını sürətləndirmək",
+      "c": "Bankların mübadilə xidmətini təşkil etmək",
+      "d": "Bütün əmtəələrin dəyərlərini tutuşdurmaq və ölçmək"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 170,
+    "question_text": "İlk öncə dəyər ölçüsü funksiyasını hansı xüsusi əmtəə yerinə yetirmişdir?",
+    "options": {
+      "a": "Qızıl və gümüş kağızları",
+      "b": "Qızıl",
+      "c": "Kağız pullar",
+      "d": "Nişanlar və simvollar"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 171,
+    "question_text": "Pulun tədavül vasitəsi funksiyasının mahiyyəti nədir?",
+    "options": {
+      "a": "Əmtəənin istehlak dəyərini ölçmək",
+      "b": "Əmtəə mübadiləsində vasitəçi kimi çıxış etmək",
+      "c": "Qiymətləri ideal şəkildə müəyyən etmək",
+      "d": "Dövlətin iqtisadi siyasətini həyata keçirmək"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 172,
+    "question_text": "Kağız pulların real dəyəri nədir?",
+    "options": {
+      "a": "Onlar öz çəkisi və qiymətinə malikdir",
+      "b": "Onlar bankın ehtiyatına əsaslanır",
+      "c": "Onların real dəyəri yoxdur, qızılın nişanlarıdır",
+      "d": "Onlar yalnız ticarət müqavilələrinə bağlıdır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 173,
+    "question_text": "Kağız pulların icbari məzənnəsini kim müəyyən edir?",
+    "options": {
+      "a": "Banklararası sistem",
+      "b": "Bazar iştirakçıları",
+      "c": "Dövlət hakimiyyəti",
+      "d": "Xarici valyuta fondları"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 174,
+    "question_text": "Kağız pulların real dəyəri nə ilə müəyyən olunur?",
+    "options": {
+      "a": "Pul tədavülünün obyektiv qanunları ilə",
+      "b": "Bankların faiz siyasəti ilə",
+      "c": "Dövlətin icbari sərəncamı ilə",
+      "d": "Əmtəə tədarükü ilə"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 175,
+    "question_text": "Denominasiya nəyi ifadə edir?",
+    "options": {
+      "a": "Pul kütləsinin inflyasiyası",
+      "b": "Milli valyutanın devalvasiyası",
+      "c": "Ölkənin pul vahidinin iriləşdirilməsi",
+      "d": "Qızıl ehtiyatının artırılması"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 176,
+    "question_text": "Kağız pullar pulun hansı funksiyasını həyata keçirir?",
+    "options": {
+      "a": "Yalnız yığım vasitəsi",
+      "b": "Tədavül vasitəsi funksiyasını",
+      "c": "Fəqət dəyər ölçüsü funksiyasını",
+      "d": "Maliyyə nəzarəti funksiyasını"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 177,
+    "question_text": "Dekret vasitəsi kimi pul nəyi göstərir?",
+    "options": {
+      "a": "Pulun istehsalçı xərclərini",
+      "b": "Pulun nominal qiymətini",
+      "c": "Pul təklifinin mərkəzi tərəfindən müəyyən edilməsini",
+      "d": "Pulun istehlakçılar arasında bölüşdürülməsini"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 178,
+    "question_text": "Pul nisbətən nadir olmaq xüsusiyyətini itirsə nə baş verir?",
+    "options": {
+      "a": "Onun dəyəri sabit qalır",
+      "b": "Onun qiyməti tamamilə yox olana qədər düşür",
+      "c": "Pul inflyasiya riski daşımır",
+      "d": "Pul tədavülü sürətlənir"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 179,
+    "question_text": "Pulun tam ifadəsi hansı funksiyalara bağlıdır?",
+    "options": {
+      "a": "Yalnız tədavül vasitəsinə",
+      "b": "Yalnız yığım vasitəsinə",
+      "c": "Dəyər ölçüsü və tədavül vasitəsi funksiyalarına",
+      "d": "Dəyər ölçüsü və qiymət sabitliyinə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 180,
+    "question_text": "Satıcının pul şəklində dəyəri nə zaman qalır?",
+    "options": {
+      "a": "Əmtəənin satılmasından sonra alqı olmadıqda",
+      "b": "Pul tam tədavülə daxil olduqda",
+      "c": "Alqı-satqı tamamlananda",
+      "d": "Pul qiymət sabitliyində olduqda"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 181,
+    "question_text": "Dəfinə toplama hansı formaları əhatə edir?",
+    "options": {
+      "a": "Kağız pulların və sikkələrin saxlanması",
+      "b": "Qızıl külçələrin, sikkələrin və estetik formaların yığılması",
+      "c": "Pul tədavülü və satış əməliyyatları",
+      "d": "Kredit və depozit formaları"
+    },
+    "correct_answer": "b"
+  },
+  {
+    "question_number": 182,
+    "question_text": "Əmtəənin satılmasından sonra pul qalması satıcını necə təsir edir?",
+    "options": {
+      "a": "Satıcının gəlirini artırır",
+      "b": "Satıcının əməliyyatı dayandırır",
+      "c": "Satıcı bütün əmtəəni dərhal almalıdır",
+      "d": "Satıcı daha çox satmağa və daha az almağa çalışır"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 183,
+    "question_text": "Bazar iqtisadiyyatında qiymətin rolu nədir?",
+    "options": {
+      "a": "Yalnız istehsalçıların gəlirini müəyyən edir",
+      "b": "Yalnız dövlətin siyasətini tənzimləyir",
+      "c": "Sahibkar və istehlakçıların seçimlərini istiqamətləndirir",
+      "d": "Sadəcə mübadilə mexanizmini təmin edir"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 184,
+    "question_text": "Klassik siyasi iqtisad qiyməti necə izah edir?",
+    "options": {
+      "a": "Faydalılığa əsaslanır",
+      "b": "Bazar təklifinə görə müəyyən edilir",
+      "c": "Dəyərin pulla ifadəsi kimi qəbul edilir",
+      "d": "Son tələbat faydalılığı ilə müəyyən olunur"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 185,
+    "question_text": "Müasir iqtisadi nəzəriyyədə ən çox hansı qiymət konsepsiyası istifadə olunur?",
+    "options": {
+      "a": "Smithin konsepsiyası",
+      "b": "Rikardonun nəzəriyyəsi",
+      "c": "Neoklovsik nəzəriyyə",
+      "d": "Marşalın qiymət konsepsiyası"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 186,
+    "question_text": "Marşalın nəzəriyyəsinə görə qiymət nəyi ifadə edir?",
+    "options": {
+      "a": "Əmtəənin istehsal xərclərini",
+      "b": "Əmtəənin son tələbat faydasını",
+      "c": "Əmtəyə görə alınan müəyyən məbləğdə pul vahidini",
+      "d": "Sadəcə mübadilə balansını"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 187,
+    "question_text": "Marşal hansı alimlərin nəzəriyyələrinə əsaslanaraq öz konsepsiyasını yaratmışdır?",
+    "options": {
+      "a": "A. Smit, D. Rikardo və digər klassik alimlər",
+      "b": "D. Rikardo və Keynes",
+      "c": "Adam Smith və Coase",
+      "d": "Torsteyn Veblen və Mitçell"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 188,
+    "question_text": "Qiymətin bazarda formalaşması hansı mexanizmlə baş verir?",
+    "options": {
+      "a": "Yalnız dövlət qərarları ilə",
+      "b": "Yalnız istehsalçıların tələbi ilə",
+      "c": "Təklif və tələb qarşılıqlı təsiri ilə",
+      "d": "Beynəlxalq ticarət müqavilələri ilə"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 189,
+    "question_text": "Bazar tarazlığını təmin edən əsas mexanizm hansıdır?",
+    "options": {
+      "a": "Dövlət subsidiyaları",
+      "b": "Kredit və maliyyə siyasəti",
+      "c": "Qiymət sistemi və onun hərəkəti",
+      "d": "İstehsalçıların əmək bölgüsü"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 190,
+    "question_text": "Qiymətin rolu nə ilə sıx bağlıdır?",
+    "options": {
+      "a": "Əmtəə keyfiyyətinin formalaşması və bazar tələbinin dəyişməsi ilə əlaqədar yaranan münasibətlərlə",
+      "b": "Dövlət müdaxiləsi və tənzimləmə siyasətinin bazar mexanizminə təsiri ilə bağlı olan iqtisadi proseslərlə",
+      "c": "Beynəlxalq qiymətlər və xarici ticarət münasibətlərinin təsiri altında formalaşan bazar meyilləri ilə",
+      "d": "Əmtəə, tələbat və istehsalın cəmləşməsi ilə"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 191,
+    "question_text": "Əmtəənin təklif qiyməti nədən asılıdır?",
+    "options": {
+      "a": "Yalnız tələbdən",
+      "b": "Yalnız dövlət siyasətindən",
+      "c": "İstehsal amillərinin qiymətindən",
+      "d": "Xarici bazar məzənnəsindən"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 192,
+    "question_text": "Tələb artdıqda bazarda qiymət necə dəyişir?",
+    "options": {
+      "a": "Qiymət artır",
+      "b": "Qiymət sabit qalır",
+      "c": "Qiymət azalır",
+      "d": "Qiymət təsadüfi dəyişir"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 193,
+    "question_text": "Monopoliya nədir?",
+    "options": {
+      "a": "Bazarda iştirak edən bütün subyektlərin sərbəst fəaliyyətinə imkan verən bazar quruluşu",
+      "b": "Dövlət tərəfindən tənzimlənmiş və bazar mexanizmlərinə zidd olmayan iqtisadi quruluş forması",
+      "c": "Bazarda bir və ya bir neçə subyektin müstəsna hüquq və üstünlüklərə malik olduğu iqtisadi vəziyyət",
+      "d": "Rəqabət şəraitində qiymət və təklif mexanizmlərinin sərbəst işlədiyi mühit"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 194,
+    "question_text": "Oliqopoliya nəyi ifadə edir?",
+    "options": {
+      "a": "Bazarda bütün subyektlərin bərabər hüquqlara malik olduğu və qiymətlərin sərbəst formalaşdığı vəziyyət",
+      "b": "İstehlakçıların seçim azadlığının tam təmin edildiyi və rəqabətin maksimal olduğu iqtisadi quruluş",
+      "c": "Məhsulun qiymətinin yalnız dövlət tənzimləməsi ilə müəyyən olunduğu iqtisadi şərait",
+      "d": "Əmtənin əsas kütləsinin bir neçə iri satıcıda cəmləşdiyi və bazarda bu subyektlərin məhsul üzərində üstünlük sahibi olduğu vəziyyət"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 195,
+    "question_text": "Oliqopolik davranışın maraq doğuran xüsusiyyəti nədir?",
+    "options": {
+      "a": "Məxfi oliqopolik razılaşmalar və iri müəssisələrin bazar üstünlüyünün formalaşması",
+      "b": "Bazar iştirakçılarının tam bərabər hüquqlara malik olması",
+      "c": "Rəqabət nəticəsində qiymətlərin bazar tərəfindən sərbəst müəyyənləşməsi",
+      "d": "İstehlakçıların hər zaman məhsula rahat çıxışının təmin olunması"
+    },
+    "correct_answer": "a"
+  },
+  {
+    "question_number": 196,
+    "question_text": "İnhisarların qiymət artımına təsiri necədir?",
+    "options": {
+      "a": "Sonsuz qiymət artımına imkan verir, bazar iştirakçıları təsir etmir",
+      "b": "Qiymət elastikliyi ilə heç bir əlaqəsi yoxdur",
+      "c": "Məhsul vahidinə mənfəət deyil, bütün mənfəət kütləsini maksimallaşdırmağa çalışır; qiymət artımı isə tələbin elastikliyi ilə məhdudlaşır",
+      "d": "Qiyməti yalnız dövlət tərəfindən müəyyən edilmiş maksimum həddə qaldırır"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 197,
+    "question_text": "Antiinhisar qanunvericiliyi nəyi hədəfləyir?",
+    "options": {
+      "a": "Rəqabət şəraitində qiymətlərin artmasını təşviq etmək",
+      "b": "Dövlətin bazarda maksimum tələbi müəyyənləşdirmək",
+      "c": "Məhsul keyfiyyətinin standartlaşdırılmasını təmin etmək",
+      "d": "Firmaların cəmiyyət üçün təhlükəli inhisar hökmranlığını əldə etməsinin qarşısını almaq"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 198,
+    "question_text": "Rəqabət hansı obyektiv şərtlərdən irəli gəlir?",
+    "options": {
+      "a": "Dövlət tənzimləməsi və qiymət mexanizmi ilə",
+      "b": "Yalnız istehlakçıların ehtiyaclarından",
+      "c": "Çoxsaylı bazar subyektləri, hər birinin iqtisadi əlahiddəliyi, bazar konyukturasına asılılıq və alıcı tələbinin ödənilməsi uğrunda mübarizə",
+      "d": "Məhsulun keyfiyyətinə və istehsal xərclərinə əsasən"
+    },
+    "correct_answer": "c"
+  },
+  {
+    "question_number": 199,
+    "question_text": "Rəqabətin iqtisadi tərəqqi üçün rolu nədir?",
+    "options": {
+      "a": "İstehsalçıların sərbəst fəaliyyətinə mane olur",
+      "b": "Qiymətlərin yalnız sabit qalmasına səbəb olur",
+      "c": "İstehlakçıların bazar seçimlərini məhdudlaşdırır",
+      "d": "İstehsalın keyfiyyətini yüksəldir, xərcləri azaldır, məhsul çeşidini genişləndirir və alıcılara xidmət səviyyəsini artırır"
+    },
+    "correct_answer": "d"
+  },
+  {
+    "question_number": 200,
+    "question_text": "Bazarda iri satıcıların dominant mövqeyi hansı problem yaradır?",
+    "options": {
+      "a": "Qiymətlərin yalnız dövlət tərəfindən təyin olunmasına",
+      "b": "İstehlakçıların rəqabət üstünlüyünü artırmasına",
+      "c": "Bazarda rəqabətin məhdudlaşması, qiymət və məhsul keyfiyyətinə süni təsir, inhisar hökmranlığı və bazar qeyri-effektivliyi",
+      "d": "Bazarda məhsul çeşidinin genişlənməsinə"
+    },
+    "correct_answer": "c"
+  }
+];
+        // Oyun dəyişənləri
+// 1. allQuestions massivini düzəldin (iç içə massivi açın):
+
+let userAnswers = [];
+let quizStarted = false;
+let userName = '';
+let startQuestionNumber = 1; // Yeni dəyişən: başlama sual nömrəsi
+let timerInterval;
+const totalTime = 40;
+let timeLeft = totalTime;
+let isTimerPaused = false;
+let autoNextTimeout;
+
+// DOM elementləri
+const startContainer = document.getElementById('start-container');
+const quizHeader = document.getElementById('quiz-header');
+const quizContainer = document.getElementById('quiz-container');
+const resultContainer = document.getElementById('result-container');
+const questionElement = document.getElementById('question');
+const optionsContainer = document.getElementById('options-container');
+const progressElement = document.getElementById('progress');
+const questionCounterElement = document.getElementById('question-counter');
+const timerDisplayElement = document.getElementById('timer-display');
+const timerBarElement = document.getElementById('timer-bar');
+const nextBtn = document.getElementById('next-btn');
+const timerToggleBtn = document.getElementById('timer-toggle-btn');
+const autoNextMessage = document.getElementById('auto-next-message');
+const userGreeting = document.getElementById('user-greeting');
+const progressCircles = document.getElementById('progress-circles');
+const statsDetails = document.getElementById('stats-details');
+
+// ====== ƏSAS DƏYİŞİKLİKLƏR ======
+// 1. Avtomatik giriş sistemi
+window.onload = function() {
+    // LocalStorage-dən istifadəçi məlumatlarını yoxla
+    const savedUsername = localStorage.getItem('quizUsername');
+    const savedIsLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    
+    if (savedIsLoggedIn && savedUsername) {
+        // Əvvəlki giriş məlumatları var
+        userName = savedUsername;
+        userGreeting.innerHTML = `<strong>${userName}</strong> olaraq giriş etdiniz!`;
+    } else {
+        // Yeni giriş - təsadüfi ad
+        const guestNames = ['Qonaq', 'İstifadəçi', 'Tələbə', 'Tədqiqatçı', 'Biliksevər'];
+        userName = guestNames[Math.floor(Math.random() * guestNames.length)];
+        localStorage.setItem('quizUsername', userName);
+        localStorage.setItem('isLoggedIn', 'true');
+        userGreeting.innerHTML = `<strong>${userName}</strong> olaraq giriş etdiniz!`;
+    }
+    
+    // Başlama sual nömrəsi inputunu yarat
+    createStartQuestionInput();
+    
+    // Particles yarat
+    createParticles();
+    
+    // Progress circles yarat
+    createProgressCircles();
+    
+    // Event listener-ları əlavə et
+    setupEventListeners();
+};
+
+// ====== BAŞLAMA SUAL NÖMRƏSİ INPUTU ======
+function createStartQuestionInput() {
+    const startBtn = document.getElementById('start-btn');
+    const startBtnContainer = startBtn.parentElement;
+    
+    // Input container yarat
+    const inputContainer = document.createElement('div');
+    inputContainer.className = 'start-question-input';
+    inputContainer.style.cssText = `
+        margin: 15px 0;
+        text-align: center;
+        padding: 10px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        border: 1px solid rgba(67, 97, 238, 0.3);
+    `;
+    
+    // Label yarat
+    const label = document.createElement('label');
+    label.textContent = 'Başlama sual nömrəsi: ';
+    label.style.cssText = `
+        color: var(--text-white);
+        font-size: 0.9rem;
+        margin-right: 10px;
+        display: inline-block;
+    `;
+    
+    // Input yarat
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.id = 'start-question-input';
+    input.min = 1;
+    input.max = allQuestions.length;
+    input.value = 1;
+    input.style.cssText = `
+        width: 60px;
+        padding: 5px 10px;
+        border: 2px solid var(--primary-blue);
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.9);
+        color: var(--primary-blue);
+        font-weight: bold;
+        text-align: center;
+        font-size: 1rem;
+    `;
+    
+    // Info mesajı
+    const infoText = document.createElement('div');
+    infoText.textContent = `(1 - ${allQuestions.length} arası)`;
+    infoText.style.cssText = `
+        color: var(--accent-pink);
+        font-size: 0.8rem;
+        margin-top: 5px;
+        opacity: 0.8;
+    `;
+    
+    inputContainer.appendChild(label);
+    inputContainer.appendChild(input);
+    inputContainer.appendChild(infoText);
+    
+    // Start button-dan əvvəl əlavə et
+    startBtnContainer.insertBefore(inputContainer, startBtn);
+    
+    // Input event listener
+    input.addEventListener('change', function() {
+        let value = parseInt(this.value);
+        
+        if (value < 1) {
+            value = 1;
+            this.value = 1;
+        } else if (value > allQuestions.length) {
+            value = allQuestions.length;
+            this.value = allQuestions.length;
+        }
+        
+        startQuestionNumber = value;
+    });
+}
+
+function setupEventListeners() {
+    // Start button
+    document.getElementById('start-btn').addEventListener('click', () => {
+        console.log('Start button clicked!');
+        
+        // Başlama sual nömrəsini götür
+        const input = document.getElementById('start-question-input');
+        let questionNum = parseInt(input.value);
+        
+        // Validasiya
+        if (questionNum < 1) questionNum = 1;
+        if (questionNum > allQuestions.length) questionNum = allQuestions.length;
+        
+        // Sualın index-ni tap
+        const questionIndex = findQuestionIndexByNumber(questionNum);
+        
+        if (questionIndex !== -1) {
+            currentQuestionIndex = questionIndex;
+            startQuestionNumber = questionNum;
+        } else {
+            currentQuestionIndex = 0;
+            startQuestionNumber = 1;
+        }
+        
+        startContainer.style.display = 'none';
+        quizHeader.style.display = 'grid';
+        quizContainer.style.display = 'block';
+        document.getElementById('username-display').textContent = userName;
+        loadQuestion(currentQuestionIndex);
+    });
+
+    // Next button
+    document.getElementById('next-btn').addEventListener('click', nextQuestion);
+    
+    // Timer toggle button
+    document.getElementById('timer-toggle-btn').addEventListener('click', toggleTimer);
+    
+    // Restart button
+    document.getElementById('restart-btn').addEventListener('click', restartQuiz);
+}
+
+// ====== SUAL NÖMRƏSİNƏ GÖRƏ INDEX TAPMAQ ======
+function findQuestionIndexByNumber(questionNumber) {
+    for (let i = 0; i < allQuestions.length; i++) {
+        if (allQuestions[i].question_number === questionNumber) {
+            return i;
+        }
+    }
+    return -1; // Tapılmadı
+}
+
+// ====== PARTİCLE SİSTEMİ ======
+function createParticles() {
+    const particlesContainer = document.getElementById('particles');
+    for (let i = 0; i < 50; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.animationDelay = `${Math.random() * 20}s`;
+        particle.style.animationDuration = `${15 + Math.random() * 10}s`;
+        particle.style.opacity = Math.random() * 0.5 + 0.3;
+        particle.style.width = particle.style.height = `${Math.random() * 6 + 2}px`;
+        particlesContainer.appendChild(particle);
+    }
+}
+
+// ====== PROGRESS CIRCLES ======
+function createProgressCircles() {
+    const totalQuestions = allQuestions.length;
+    progressCircles.innerHTML = '';
+    for (let i = 0; i < totalQuestions; i++) {
+        const circle = document.createElement('div');
+        circle.className = 'progress-circle';
+        circle.id = `circle-${i}`;
+        progressCircles.appendChild(circle);
+    }
+}
+
+function updateProgressCircles() {
+    const circles = document.querySelectorAll('.progress-circle');
+    circles.forEach((circle, index) => {
+        circle.classList.remove('active');
+        if (index === currentQuestionIndex) {
+            circle.classList.add('active');
+        }
+        
+        // Əvvəlki cavabları rənglə
+        if (userAnswers[index]) {
+            if (userAnswers[index].correct) {
+                circle.classList.add('correct');
+                circle.classList.remove('incorrect');
+            } else {
+                circle.classList.add('incorrect');
+                circle.classList.remove('correct');
+            }
+        }
+    });
+}
+
+// ====== TIMER FUNCTIONS ======
+function resetTimer() {
+    stopTimer();
+    timeLeft = totalTime;
+    timerDisplayElement.textContent = `${timeLeft}s`;
+    timerBarElement.style.width = '100%';
+    startTimer();
+}
+
+function startTimer() {
+    if (timerInterval) return;
+    isTimerPaused = false;
+    timerToggleBtn.innerHTML = '<i class="fas fa-pause"></i>';
+
+    timerInterval = setInterval(() => {
+        if (!isTimerPaused) {
+            timeLeft--;
+            timerDisplayElement.textContent = `${timeLeft}s`;
+            timerBarElement.style.width = `${(timeLeft / totalTime) * 100}%`;
+
+            if (timeLeft <= 0) {
+                handleAnswer(null, allQuestions[currentQuestionIndex].correct_answer, null);
+            }
+        }
+    }, 1000);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+}
+
+function toggleTimer() {
+    if (isTimerPaused) {
+        isTimerPaused = false;
+        timerToggleBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        startTimer();
+    } else {
+        isTimerPaused = true;
+        timerToggleBtn.innerHTML = '<i class="fas fa-play"></i>';
+        stopTimer();
+    }
+}
+
+// ====== QUIZ FUNCTIONS ======
+function loadQuestion(questionIndex) {
+    console.log('Loading question:', questionIndex);
+    
+    clearTimeout(autoNextTimeout);
+    autoNextMessage.style.display = 'none';
+    
+    if (questionIndex >= allQuestions.length) {
+        showResult();
+        return;
+    }
+
+    const currentQuestion = allQuestions[questionIndex];
+    
+    // Sual nömrəsinin real dəyərini göstər
+    questionElement.innerHTML = `<span style="color: var(--accent-pink);">${currentQuestion.question_number}.</span> ${currentQuestion.question_text}`;
+    
+    // Progress-də cari və ümumi sual sayını göstər
+    progressElement.textContent = `Sual ${currentQuestion.question_number} / ${allQuestions.length}`;
+    questionCounterElement.textContent = `${questionIndex + 1} / ${allQuestions.length}`;
+
+    optionsContainer.innerHTML = '';
+    nextBtn.style.display = 'none';
+
+    const optionLetters = ['a', 'b', 'c', 'd'];
+    optionLetters.forEach((letter) => {
+        const optionText = currentQuestion.options[letter];
+        if (optionText) {
+            const button = document.createElement('button');
+            button.className = 'option-btn';
+            button.dataset.answer = letter;
+            button.innerHTML = `<span class="option-letter">${letter.toUpperCase()}</span> ${optionText}`;
+            
+            button.addEventListener('click', () => handleAnswer(letter, currentQuestion.correct_answer, button));
+            
+            optionsContainer.appendChild(button);
+        }
+    });
+
+    resetTimer();
+    updateProgressCircles();
+}
+
+function handleAnswer(selectedAnswer, correctAnswer, selectedButton) {
+    stopTimer();
+    
+    Array.from(optionsContainer.children).forEach(btn => {
+        btn.disabled = true;
+    });
+    
+    let isCorrect = selectedAnswer === correctAnswer;
+
+    userAnswers.push({
+        question: allQuestions[currentQuestionIndex].question_number,
+        correct: isCorrect,
+        userAnswer: selectedAnswer
+    });
+
+    // Cavabları rənglə
+    Array.from(optionsContainer.children).forEach(btn => {
+        const letter = btn.dataset.answer;
+        if (letter === correctAnswer) {
+            btn.classList.add('correct');
+        } else if (letter === selectedAnswer && letter !== correctAnswer) {
+            btn.classList.add('incorrect');
+        }
+    });
+
+    // Avtomatik növbəti suala keçid
+    autoNextMessage.textContent = isCorrect ? "✅ Düzgün cavab! Növbəti suala keçir..." : "❌ Yanlış cavab! Növbəti suala keçir...";
+    autoNextMessage.style.display = 'block';
+    autoNextMessage.style.color = isCorrect ? 'var(--accent-green)' : 'var(--accent-pink)';
+    
+    autoNextTimeout = setTimeout(() => {
+        nextQuestion();
+    }, 1500);
+    
+    // Progress circles yenilə
+    updateProgressCircles();
+}
+
+function nextQuestion() {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < allQuestions.length) {
+        loadQuestion(currentQuestionIndex);
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    stopTimer();
+    clearTimeout(autoNextTimeout);
+    quizHeader.style.display = 'none';
+    quizContainer.style.display = 'none';
+    resultContainer.style.display = 'block';
+
+    const correctCount = userAnswers.filter(a => a.correct).length;
+    const totalQuestions = allQuestions.length;
+    const percentage = ((correctCount / totalQuestions) * 100).toFixed(1);
+    
+    // Başlama sual nömrəsi ilə bağlı info
+    const startInfo = startQuestionNumber > 1 ? 
+        ` (${startQuestionNumber}-ci sualdan başladı)` : '';
+    
+    // Skor
+    document.getElementById('score').innerHTML = `
+        <div style="font-size: 1.8rem; color: var(--secondary-blue); margin-bottom: 10px;">
+            ${userName}
+        </div>
+        <div style="font-size: 1.3rem; color: var(--accent-pink); margin-bottom: 15px;">
+            ${totalQuestions} sualdan ${correctCount} düzgün${startInfo}
+        </div>
+        <div style="font-size: 3rem; color: var(--primary-blue); font-weight: 800;">
+            ${percentage}%
+        </div>
+    `;
+    
+    // Statistika
+    let statsHTML = `
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-check-circle" style="color: var(--accent-green); margin-right: 10px;"></i>
+            <strong>Düzgün cavablar:</strong> ${correctCount}
+        </div>
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-times-circle" style="color: var(--accent-pink); margin-right: 10px;"></i>
+            <strong>Yanlış cavablar:</strong> ${totalQuestions - correctCount}
+        </div>
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-percentage" style="color: var(--primary-blue); margin-right: 10px;"></i>
+            <strong>Uğur faizi:</strong> ${percentage}%
+        </div>
+        <div style="margin-bottom: 15px;">
+            <i class="fas fa-play-circle" style="color: var(--secondary-blue); margin-right: 10px;"></i>
+            <strong>Başlama nömrəsi:</strong> ${startQuestionNumber}
+        </div>
+    `;
+    
+    if (percentage >= 80) {
+        statsHTML += `
+            <div style="margin-top: 20px; padding: 15px; background: rgba(6, 214, 160, 0.1); border-radius: 10px; border-left: 4px solid var(--accent-green);">
+                <i class="fas fa-trophy" style="color: var(--accent-yellow); margin-right: 10px;"></i>
+                <strong>ƏLA NƏTİCƏ!</strong> Təbriklər!
+            </div>
+        `;
+    } else if (percentage >= 60) {
+        statsHTML += `
+            <div style="margin-top: 20px; padding: 15px; background: rgba(67, 97, 238, 0.1); border-radius: 10px; border-left: 4px solid var(--primary-blue);">
+                <i class="fas fa-star" style="color: var(--accent-yellow); margin-right: 10px;"></i>
+                <strong>YAXŞI NƏTİCƏ!</strong> Davam edin!
+            </div>
+        `;
+    }
+    
+    statsDetails.innerHTML = statsHTML;
+}
+
+function restartQuiz() {
+    // Başlama input-unun dəyərini saxla
+    const input = document.getElementById('start-question-input');
+    let questionNum = parseInt(input.value);
+    
+    // Validasiya
+    if (questionNum < 1) questionNum = 1;
+    if (questionNum > allQuestions.length) questionNum = allQuestions.length;
+    
+    // Yeni başlama index-i tap
+    const questionIndex = findQuestionIndexByNumber(questionNum);
+    
+    if (questionIndex !== -1) {
+        currentQuestionIndex = questionIndex;
+        startQuestionNumber = questionNum;
+    } else {
+        currentQuestionIndex = 0;
+        startQuestionNumber = 1;
+    }
+    
+    userAnswers = [];
+    
+    startContainer.style.display = 'none';
+    quizHeader.style.display = 'grid';
+    quizContainer.style.display = 'block';
+    resultContainer.style.display = 'none';
+    
+    document.getElementById('username-display').textContent = userName;
+    loadQuestion(currentQuestionIndex);
+    createProgressCircles();
+}
+
+// ====== KEYBOARD CONTROLS ======
+document.addEventListener('keydown', (e) => {
+    if (!quizContainer.style.display || quizContainer.style.display === 'none') return;
+    
+    // 1-4 rəqəmləri ilə cavab seçmək
+    if (e.key >= '1' && e.key <= '4') {
+        const index = parseInt(e.key) - 1;
+        const buttons = document.querySelectorAll('.option-btn');
+        if (buttons[index] && !buttons[index].disabled) {
+            const answer = buttons[index].dataset.answer;
+            const correctAnswer = allQuestions[currentQuestionIndex].correct_answer;
+            buttons[index].click();
+        }
+    }
+    
+    // Space - taymeri dayandır/davam et
+    if (e.key === ' ') {
+        e.preventDefault();
+        toggleTimer();
+    }
+    
+    // Enter - növbəti suala keç
+    if (e.key === 'Enter' && nextBtn.style.display !== 'none') {
+        nextBtn.click();
+    }
+    
+    // N - növbəti suala keç
+    if (e.key === 'n' || e.key === 'N') {
+        if (nextBtn.style.display !== 'none') {
+            nextBtn.click();
+        }
+    }
+});
+    </script>
+</body>
+</html>
